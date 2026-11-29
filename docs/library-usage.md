@@ -43,6 +43,35 @@ if is_jxa("script.scpt"):
 
 Both accept a `.scptd`/`.app` bundle as well as a bare `.scpt`.
 
+## Scripts in memory and in sample zips
+
+`applescript_decompiler.loading` is what both command-line tools use to read
+a sample without writing it to disk:
+
+```python
+from applescript_decompiler import loading
+
+sample = loading.read_zip("sample.zip")          # password "infected" by default
+if loading.is_compiled(sample.data):
+    script = loading.decompile_bytes(sample.data)   # a Script AST
+elif loading.is_jxa(sample.data):
+    from applescript_decompiler.jxa import jxa_source
+    source = jxa_source(sample.data)
+else:
+    script = loading.parse_source(sample.data)      # source text, with the offline compiler
+```
+
+- `read_zip(path, password, member)` reads every member into memory
+  (`sample.files`) and picks the script: `member` if given, else a bundle's
+  `main.scpt`, else the only compiled script, else the only member.
+  Standard zip encryption works out of the box; AES-encrypted zips
+  (MalwareBazaar's) need `pyzipper`.
+- `load_bytes(data)` returns the same object tree as `Loader().load(path)`,
+  so `run_decompiler(loading.load_bytes(data))` prints the source.
+- `decode_source(data)` decodes source text (UTF-8, UTF-16 with or without a
+  byte-order mark, or MacRoman), and `parse_text(text)` parses it, skipping
+  lines it can't read (`script.unparsed`).
+
 ## Use the AST to render Apple Events
 
 The AST (`applescript_decompiler.ast`) and its printer are useful on their

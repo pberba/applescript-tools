@@ -1,6 +1,8 @@
+import os
 import struct
 import sys
 import argparse
+import zipfile
 
 from jinmo_applescript_disassembler.engine.util import opcodes, comments
 from jinmo_applescript_disassembler.engine.fasparser import Loader
@@ -844,17 +846,18 @@ def decompile_script(
             elif op == "HandleError":
                 # Operands are literal indices: the message variable name, and
                 # a Binding chain of labeled variables (number, from, ...).
+                # (not `_labeled`: that is the handler's own labeled parameters)
                 _msg = literal(word())
-                _labeled = literal(word())
+                _error_vars = literal(word())
                 _vars = []
                 if isinstance(_msg, bytes):
                     _vars.append(_msg.decode())
                     _bound.add(_msg.decode())
-                while isinstance(_labeled, rto.Binding) and isinstance(_labeled.b, bytes):
-                    _label = number_to_code(_labeled.a.value.value)
-                    _vars.append(ERROR_LABELS.get(_label, _label) + " " + _labeled.b.decode())
-                    _bound.add(_labeled.b.decode())
-                    _labeled = _labeled.next
+                while isinstance(_error_vars, rto.Binding) and isinstance(_error_vars.b, bytes):
+                    _label = number_to_code(_error_vars.a.value.value)
+                    _vars.append(ERROR_LABELS.get(_label, _label) + " " + _error_vars.b.decode())
+                    _bound.add(_error_vars.b.decode())
+                    _error_vars = _error_vars.next
                 curr_index = len(block_stack) - 1
                 while curr_index > 0 and not isinstance(block_stack[curr_index], TryStatement):
                     curr_index -= 1
@@ -1010,9 +1013,11 @@ def decompile_script(
             # if _comment is not None and add_comments:
             #     block_stack[0].body.append(Comment(comment=_comment))
 
-        if isinstance(name, rto.Object):  # run (event) handler
+        if handler_label(name) == "aevt/oapp":  # the run handler
             # Undeclared variables in the run handler are globals; locals
             # other than loop/error variables and scripts were declared.
+            # (In other handlers, event handlers included, they are locals
+            # anyway: no declaration.)
             _declared = [
                 n.decode()
                 for n in local_names
@@ -1095,6 +1100,28 @@ def cli():
     if args.analyzer:
         analyzer = load_object(analyzer_mapping.get(args.analyzer, args.analyzer))
 
+    if os.path.isfile(path) and zipfile.is_zipfile(path):
+        # a sample zip (VirusTotal, MalwareBazaar): read in memory, never extracted
+        from applescript_decompiler import loading
+        from applescript_decompiler.jxa import jxa_source
+
+        sample = loading.read_zip(path, args.zip_password, args.zip_file)
+        _info(f'-- {path}: {sample.member}')
+        if loading.is_jxa(sample.data):
+            _info('// JavaScript for Automation (JXA): source stored in the script, not compiled')
+            _info('-----')
+            print(jxa_source(sample.data))
+        elif loading.is_compiled(sample.data):
+            _info('--')
+            run_decompiler(loading.load_bytes(sample.data), add_comments=args.comments, force=args.force,
+                           analyzer=analyzer, debug=args.debug)
+        else:
+            _info('-- not compiled: the member is already source text')
+            _info('-----')
+            text = loading.decode_source(sample.data)
+            print(text, end="" if text.endswith("\n") else "\n")
+        return
+
     if is_jxa(path):
         # JavaScript for Automation: the source is stored as text
         _info(f'// {path}')
@@ -1117,7 +1144,20 @@ def parse_args():
     )
 
     parser.add_argument(
-        "scpt", help="Path to a compiled .scpt file (AppleScript or JXA), or a .scptd/.app bundle"
+        "scpt", help="Path to a compiled .scpt file (AppleScript or JXA), a .scptd/.app bundle, or a zip "
+        "holding one (e.g. from VirusTotal or MalwareBazaar, read in memory)"
+    )
+    parser.add_argument(
+        "--zip-password",
+        default="infected",
+        help="Password of an encrypted zip (default 'infected', as VirusTotal and MalwareBazaar use); AES zips "
+        "need pyzipper",
+    )
+    parser.add_argument(
+        "--zip-file",
+        metavar="PATH",
+        default=None,
+        help="The script inside a zip, when it holds several",
     )
     parser.add_argument(
         "-c",

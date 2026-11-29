@@ -8,7 +8,7 @@ More detail:
 
 - [docs/development.md](docs/development.md): setup and an index to the rest
   of the docs (how it works, library usage, analyzers, scripting
-  dictionaries, testing).
+  dictionaries, testing, emulator).
 
 ## Layout
 
@@ -18,7 +18,22 @@ applescript_decompiler/        the decompiler (package: applescript-decompiler)
   ast.py                       AST nodes, AppleScript printer, literal conversion
   analyzer.py                  optional printer overrides (deobfuscation helpers)
   jxa.py                       JXA detection/extraction, .scptd/.app bundle paths
+  loading.py                   scripts from bytes and sample zips (shared by
+                               both CLIs)
   utils.py                     Apple event code tables, .sdef loading
+  compiler/                    offline compiler: source text -> the same AST,
+                               no osacompile (docs/compiler.md)
+  emulator/                    `applescript_emulate`: runs the AST with fake
+                               answers, nothing executed (docs/emulator.md)
+    core/                      the AppleScript language only: interpreter,
+                               operators, values
+    mac/                       the fake Mac every model shares: disk, clock,
+                               clipboard, network, answers, default_mac.toml
+    models/                    what scripts talk to: standard_additions.py,
+                               shell/ (do shell script), apps/ (tell
+                               application: one class per app, a router and a
+                               generic fallback), objc/ (AppleScriptObjC)
+    analysis/                  the report, IOC origins, brute force
   data/*.sdef                  bundled app dictionaries (command/parameter names)
 jinmo_applescript_disassembler/ vendored FAS loader + opcode table (own package,
                                own CHANGELOG.md and setup.py version)
@@ -49,7 +64,11 @@ package on `sys.path`.
   original. Comments, whitespace and parentheses don't matter; a wrong
   operator, a lost statement or a renamed variable does.
 - **Never run fixtures or decompiled scripts.** Fixtures may have side
-  effects; the tests only compile.
+  effects; the tests only compile. The one exception is opt-in:
+  `tests/test_emulator_differential.py` runs small pure-computation scripts
+  with osascript (only with `RUN_OSASCRIPT=1`) to check the emulator against
+  real AppleScript; `tests/differential.py` refuses any case that could reach
+  outside the process.
 - **No malware-like content in tests, fixtures or docs**, not even inert or
   encoded: EDR on the machine of anyone who clones or tests the repo could
   flag it. Test obfuscation techniques (ciphers, `character id`, text item

@@ -1,5 +1,49 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Emulator** (`applescript_emulate`, `applescript_decompiler.emulator`).
+  It walks the decompiled AST and reports what a script would do, without
+  running anything. Shell commands, dialogs, Apple events, file I/O and
+  nested `run script`/`osascript -e` stages are answered from an answers
+  file, built-ins or a default Mac profile, and logged as a trace with IOCs,
+  dropped files and decoded strings. `--update-answers` adds whatever went
+  unanswered to the answers file, with the value `"?"` to fill in. It
+  models Finder, System Events keystrokes and paste, Terminal `do script`,
+  and common AppleScriptObjC classes (NSTask,
+  NSURL, NSData, NSFileManager, NSWorkspace, NSAppleScript). It reads
+  samples straight from password-protected zips (VirusTotal,
+  MalwareBazaar). Its semantics are checked against `osascript` by an
+  opt-in differential test.
+
+  The shell emulation decodes what scripts hide in `do shell script`:
+  base64 piped to `bash`, `$(…)`, variables, `${…}`, `for`/`if`/`case`.
+  Unanswered questions are the innermost command or URL. IOCs are defanged
+  in the text report (`--defang`). Dropped files get a sha256 and a type.
+  `--brute-force` explores both sides of `if`s to get past anti-analysis
+  checks, and `--assume-files` lets file stealers reach their targets. The
+  fake Mac is a TOML file (`--print-defaults`), and every IOC says whether
+  it came from the script or from the emulator's own values. The report
+  ends with next steps for the sample: the options or answers that would
+  get it further. Scripts with only event handlers (folder actions,
+  droplets) have each handler emulated. See `docs/emulator.md`,
+  `docs/answers-file.md` and `docs/emulation-model.md`.
+
+- **Decompiling sample zips.** `applescript_decompile sample.zip` reads a
+  VirusTotal or MalwareBazaar zip (password `infected`, or
+  `--zip-password`) in memory and decompiles the script in it, without
+  extracting it to disk; `--zip-file` picks one when it holds several.
+  `applescript_decompiler.loading` (scripts from bytes and zips) is shared
+  by both command-line tools.
+
+- **Offline compiler** (`applescript_decompiler.compiler`). It parses
+  AppleScript source into the decompiler's AST, without `osacompile`, on
+  any OS. It's checked against `osacompile` by `tests/test_compiler.py`.
+  The emulator uses it for plain-text scripts and nested `run script` /
+  `osascript -e` source.
+
 ## 2.0.1 (2026-11-24)
 
 Bug fixes. Each fix has a test script that failed before it.

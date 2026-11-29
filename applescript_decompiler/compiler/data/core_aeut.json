@@ -1,0 +1,4370 @@
+{
+ "0": [
+  {
+   "name": "AppleScript Suite",
+   "desc": "Standard terms for AppleScript",
+   "id": "ascr",
+   "events": [
+    {
+     "name": "activate",
+     "desc": "Bring the targeted application program to the front",
+     "code": "miscactv",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "log",
+     "desc": "Cause a comment to be logged",
+     "code": "ascrcmnt",
+     "direct": "TEXT",
+     "params": []
+    },
+    {
+     "name": "stop log",
+     "desc": "Stop event logging in the script editor",
+     "code": "ToySlog0",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "start log",
+     "desc": "Start event logging in the script editor",
+     "code": "ToySlog1",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "delay",
+     "desc": "Pause for a fixed amount of time",
+     "code": "sysodela",
+     "direct": "nmbr",
+     "params": []
+    },
+    {
+     "name": "idle",
+     "desc": "Sent to a script application when it is idle",
+     "code": "miscidle",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "launch",
+     "desc": "Start an application for scripting",
+     "code": "ascrnoop",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "tell",
+     "desc": "Record or log a \u2018tell\u2019 statement",
+     "code": "ascrtell",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "end tell",
+     "desc": "Record or log an \u2018end tell\u2019 statement",
+     "code": "ascrtend",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "error",
+     "desc": "Raise an error",
+     "code": "ascrerr ",
+     "direct": "****",
+     "params": [
+      [
+       "errn",
+       "number"
+      ],
+      [
+       "ptlr",
+       "partial result"
+      ],
+      [
+       "erob",
+       "from"
+      ],
+      [
+       "errt",
+       "to"
+      ]
+     ]
+    },
+    {
+     "name": "use",
+     "desc": "Locate a scriptable object (e.g., script, application) and import its terms, or declare a script requirement",
+     "code": "ascruse ",
+     "direct": "****",
+     "params": [
+      [
+       "minv",
+       "version"
+      ],
+      [
+       "impr",
+       "importing"
+      ],
+      [
+       "impx",
+       "excluding"
+      ]
+     ]
+    },
+    {
+     "name": "Call\u2022subroutine",
+     "desc": "A subroutine call",
+     "code": "ascrpsbr",
+     "direct": "****",
+     "params": [
+      [
+       "at  ",
+       "at"
+      ],
+      [
+       "from",
+       "from"
+      ],
+      [
+       "for ",
+       "for"
+      ],
+      [
+       "to  ",
+       "to"
+      ],
+      [
+       "thru",
+       "thru"
+      ],
+      [
+       "thgh",
+       "through"
+      ],
+      [
+       "by  ",
+       "by"
+      ],
+      [
+       "on  ",
+       "on"
+      ],
+      [
+       "into",
+       "into"
+      ],
+      [
+       "onto",
+       "onto"
+      ],
+      [
+       "btwn",
+       "between"
+      ],
+      [
+       "agst",
+       "against"
+      ],
+      [
+       "outo",
+       "out of"
+      ],
+      [
+       "isto",
+       "instead of"
+      ],
+      [
+       "asdf",
+       "aside from"
+      ],
+      [
+       "arnd",
+       "around"
+      ],
+      [
+       "bsid",
+       "beside"
+      ],
+      [
+       "bnth",
+       "beneath"
+      ],
+      [
+       "undr",
+       "under"
+      ],
+      [
+       "over",
+       "over"
+      ],
+      [
+       "abve",
+       "above"
+      ],
+      [
+       "belw",
+       "below"
+      ],
+      [
+       "aprt",
+       "apart from"
+      ],
+      [
+       "abou",
+       "about"
+      ],
+      [
+       "snce",
+       "since"
+      ],
+      [
+       "givn",
+       "given"
+      ],
+      [
+       "with",
+       "with"
+      ],
+      [
+       "wout",
+       "without"
+      ]
+     ]
+    },
+    {
+     "name": "=",
+     "desc": "Equality",
+     "code": "ascr=   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "\u2260",
+     "desc": "Inequality",
+     "code": "ascr\u2260   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "+",
+     "desc": "Addition",
+     "code": "ascr+   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "-",
+     "desc": "Subtraction",
+     "code": "ascr-   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "*",
+     "desc": "Multiplication",
+     "code": "ascr*   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "\u00f7",
+     "desc": "Division",
+     "code": "ascr/   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "div",
+     "desc": "Quotient",
+     "code": "ascrdiv ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "mod",
+     "desc": "Remainder",
+     "code": "ascrmod ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "^",
+     "desc": "Exponentiation",
+     "code": "ascr^   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": ">",
+     "desc": "Greater than",
+     "code": "ascr>   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "\u2265",
+     "desc": "Greater than or equal to",
+     "code": "ascr>=  ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "<",
+     "desc": "Less than",
+     "code": "ascr<   ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "\u2264",
+     "desc": "Less than or equal to",
+     "code": "ascr<=  ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "&",
+     "desc": "Concatenation",
+     "code": "ascrccat",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "starts with",
+     "desc": "Starts with",
+     "code": "ascrbgwt",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "ends with",
+     "desc": "Ends with",
+     "code": "ascrends",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "contains",
+     "desc": "Containment",
+     "code": "ascrcont",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "and",
+     "desc": "Logical conjunction",
+     "code": "ascrAND ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "or",
+     "desc": "Logical disjunction",
+     "code": "ascrOR  ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "as",
+     "desc": "Coercion",
+     "code": "ascrcoer",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "not",
+     "desc": "Logical negation",
+     "code": "ascrNOT ",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "negate",
+     "desc": "Numeric negation",
+     "code": "ascrneg ",
+     "direct": "obj ",
+     "params": []
+    }
+   ],
+   "classes": [
+    {
+     "name": "boolean",
+     "code": "bool",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "booleans",
+     "code": "bool",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "integer",
+     "code": "long",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "integers",
+     "code": "long",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "real",
+     "code": "doub",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "reals",
+     "code": "doub",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "number",
+     "code": "nmbr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "numbers",
+     "code": "nmbr",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "list",
+     "code": "list",
+     "props": [
+      [
+       "leng",
+       "length"
+      ],
+      [
+       "rvse",
+       "reverse"
+      ],
+      [
+       "rest",
+       "rest"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "lists",
+     "code": "list",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "linked list",
+     "code": "llst",
+     "props": [
+      [
+       "leng",
+       "length"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "linked lists",
+     "code": "llst",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "vector",
+     "code": "vect",
+     "props": [
+      [
+       "leng",
+       "length"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "vectors",
+     "code": "vect",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "record",
+     "code": "reco",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "records",
+     "code": "reco",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "item",
+     "code": "cobj",
+     "props": [
+      [
+       "ID  ",
+       "id"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "items",
+     "code": "cobj",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "script",
+     "code": "scpt",
+     "props": [
+      [
+       "pnam",
+       "name"
+      ],
+      [
+       "pare",
+       "parent"
+      ],
+      [
+       "pimr",
+       "required import items"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "scripts",
+     "code": "scpt",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "list or record",
+     "code": "lr  ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "list or string",
+     "code": "ls  ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "number or string",
+     "code": "ns  ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "alias or string",
+     "code": "sf  ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "list, record or text",
+     "code": "lrs ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "number or date",
+     "code": "nd  ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "number, date or text",
+     "code": "nds ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "framework",
+     "code": "frmk",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "frameworks",
+     "code": "frmk",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "dynamic library",
+     "code": "dylb",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "dynamic libraries",
+     "code": "dylb",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "scripting addition",
+     "code": "osax",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "scripting additions",
+     "code": "osax",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "class",
+     "code": "pcls",
+     "props": [
+      [
+       "c@#^",
+       "<Inheritance>"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "classes",
+     "code": "pcls",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "event",
+     "code": "evnt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "events",
+     "code": "evnt",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "property",
+     "code": "prop",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "properties",
+     "code": "prop",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "constant",
+     "code": "enum",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "constants",
+     "code": "enum",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "preposition",
+     "code": "prep",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "prepositions",
+     "code": "prep",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "reference form",
+     "code": "kfrm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "reference forms",
+     "code": "kfrm",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "handler",
+     "code": "hand",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "handlers",
+     "code": "hand",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "data",
+     "code": "rdat",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "text",
+     "code": "ctxt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "international text",
+     "code": "itxt",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "international text",
+     "code": "itxt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "string",
+     "code": "TEXT",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "strings",
+     "code": "TEXT",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "styled text",
+     "code": "STXT",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "styled text",
+     "code": "STXT",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "styled Clipboard text",
+     "code": "styl",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "styled Clipboard text",
+     "code": "styl",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Unicode text",
+     "code": "utxt",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "Unicode text",
+     "code": "utxt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "styled Unicode text",
+     "code": "sutx",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "styled Unicode text",
+     "code": "sutx",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "encoded string",
+     "code": "encs",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "encoded strings",
+     "code": "encs",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "C string",
+     "code": "cstr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "C strings",
+     "code": "cstr",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "Pascal string",
+     "code": "pstr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Pascal strings",
+     "code": "pstr",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "character",
+     "code": "cha ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "characters",
+     "code": "cha ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "text item",
+     "code": "citm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "text items",
+     "code": "citm",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "writing code",
+     "code": "psct",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "writing code info",
+     "code": "citl",
+     "props": [
+      [
+       "pscd",
+       "script code"
+      ],
+      [
+       "plcd",
+       "language code"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "writing code infos",
+     "code": "citl",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "",
+     "code": "undf",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "missing value",
+     "code": "msng",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "missing values",
+     "code": "msng",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "reference",
+     "code": "obj ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "references",
+     "code": "obj ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "anything",
+     "code": "****",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "type class",
+     "code": "type",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "RGB color",
+     "code": "cRGB",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "RGB colors",
+     "code": "cRGB",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "picture",
+     "code": "PICT",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "pictures",
+     "code": "PICT",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "sound",
+     "code": "snd ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "sounds",
+     "code": "snd ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "version",
+     "code": "vers",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "file specification",
+     "code": "fss ",
+     "props": [
+      [
+       "psxp",
+       "POSIX path"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "file specifications",
+     "code": "fss ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "file",
+     "code": "file",
+     "props": [
+      [
+       "psxp",
+       "POSIX path"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "POSIX file",
+     "code": "psxf",
+     "props": [
+      [
+       "psxp",
+       "POSIX path"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "files",
+     "code": "file",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "alias",
+     "code": "alis",
+     "props": [
+      [
+       "psxp",
+       "POSIX path"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "aliases",
+     "code": "alis",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "machine",
+     "code": "mach",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "machines",
+     "code": "mach",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "keystroke",
+     "code": "kprs",
+     "props": [
+      [
+       "kMsg",
+       "key"
+      ],
+      [
+       "kMod",
+       "modifiers"
+      ],
+      [
+       "kknd",
+       "key kind"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "keystrokes",
+     "code": "kprs",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "seconds",
+     "code": "scnd",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "date",
+     "code": "ldt ",
+     "props": [
+      [
+       "wkdy",
+       "weekday"
+      ],
+      [
+       "mnth",
+       "month"
+      ],
+      [
+       "day ",
+       "day"
+      ],
+      [
+       "year",
+       "year"
+      ],
+      [
+       "hour",
+       "hours"
+      ],
+      [
+       "min ",
+       "minutes"
+      ],
+      [
+       "scnd",
+       "seconds"
+      ],
+      [
+       "time",
+       "time"
+      ],
+      [
+       "dstr",
+       "date string"
+      ],
+      [
+       "shdt",
+       "short date string"
+      ],
+      [
+       "tstr",
+       "time string"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "dates",
+     "code": "ldt ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "month",
+     "code": "mnth",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "months",
+     "code": "mnth",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "January",
+     "code": "jan ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "February",
+     "code": "feb ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "March",
+     "code": "mar ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "April",
+     "code": "apr ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "May",
+     "code": "may ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "June",
+     "code": "jun ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "July",
+     "code": "jul ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "August",
+     "code": "aug ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "September",
+     "code": "sep ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "October",
+     "code": "oct ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "November",
+     "code": "nov ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "December",
+     "code": "dec ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "weekday",
+     "code": "wkdy",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "weekdays",
+     "code": "wkdy",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "Sunday",
+     "code": "sun ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Monday",
+     "code": "mon ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Tuesday",
+     "code": "tue ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Wednesday",
+     "code": "wed ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Thursday",
+     "code": "thu ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Friday",
+     "code": "fri ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "Saturday",
+     "code": "sat ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "metres",
+     "code": "metr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "meters",
+     "code": "metr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "inches",
+     "code": "inch",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "feet",
+     "code": "feet",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "yards",
+     "code": "yard",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "miles",
+     "code": "mile",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "kilometres",
+     "code": "kmtr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "kilometers",
+     "code": "kmtr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "centimetres",
+     "code": "cmtr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "centimeters",
+     "code": "cmtr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "square metres",
+     "code": "sqrm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "square meters",
+     "code": "sqrm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "square feet",
+     "code": "sqft",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "square yards",
+     "code": "sqyd",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "square miles",
+     "code": "sqmi",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "square kilometres",
+     "code": "sqkm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "square kilometers",
+     "code": "sqkm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "litres",
+     "code": "litr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "liters",
+     "code": "litr",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "gallons",
+     "code": "galn",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "quarts",
+     "code": "qrts",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "cubic metres",
+     "code": "cmet",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "cubic meters",
+     "code": "cmet",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "cubic centimetres",
+     "code": "ccmt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "cubic centimeters",
+     "code": "ccmt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "cubic feet",
+     "code": "cfet",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "cubic inches",
+     "code": "cuin",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "cubic yards",
+     "code": "cyrd",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "kilograms",
+     "code": "kgrm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "grams",
+     "code": "gram",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "ounces",
+     "code": "ozs ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "pounds",
+     "code": "lbs ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "degrees Celsius",
+     "code": "degc",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "degrees Fahrenheit",
+     "code": "degf",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "degrees Kelvin",
+     "code": "degk",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "upper case",
+     "code": "case",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "app",
+     "code": "capp",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "application",
+     "code": "capp",
+     "props": [
+      [
+       "rslt",
+       "result"
+      ],
+      [
+       "spac",
+       "space"
+      ],
+      [
+       "ret ",
+       "return"
+      ],
+      [
+       "tab ",
+       "tab"
+      ],
+      [
+       "quot",
+       "quote"
+      ],
+      [
+       "lnfd",
+       "linefeed"
+      ],
+      [
+       "min ",
+       "minutes"
+      ],
+      [
+       "hour",
+       "hours"
+      ],
+      [
+       "days",
+       "days"
+      ],
+      [
+       "week",
+       "weeks"
+      ],
+      [
+       "pi  ",
+       "pi"
+      ],
+      [
+       "prln",
+       "print length"
+      ],
+      [
+       "prdp",
+       "print depth"
+      ],
+      [
+       "txdl",
+       "text item delimiters"
+      ],
+      [
+       "ppgt",
+       "progress total steps"
+      ],
+      [
+       "ppgc",
+       "progress completed steps"
+      ],
+      [
+       "ppgd",
+       "progress description"
+      ],
+      [
+       "ppga",
+       "progress additional description"
+      ],
+      [
+       "ascr",
+       "AppleScript"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "applications",
+     "code": "capp",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    }
+   ],
+   "comparisons": [],
+   "enums": [
+    [
+     "cons",
+     [
+      [
+       "case",
+       "case"
+      ],
+      [
+       "diac",
+       "diacriticals"
+      ],
+      [
+       "whit",
+       "white space"
+      ],
+      [
+       "hyph",
+       "hyphens"
+      ],
+      [
+       "punc",
+       "punctuation"
+      ],
+      [
+       "nume",
+       "numeric strings"
+      ],
+      [
+       "rmte",
+       "application responses"
+      ]
+     ]
+    ],
+    [
+     "boov",
+     [
+      [
+       "true",
+       "true"
+      ],
+      [
+       "fals",
+       "false"
+      ]
+     ]
+    ],
+    [
+     "misc",
+     [
+      [
+       "cura",
+       "current application"
+      ]
+     ]
+    ],
+    [
+     "eMds",
+     [
+      [
+       "Kopt",
+       "option down"
+      ],
+      [
+       "Kcmd",
+       "command down"
+      ],
+      [
+       "Kctl",
+       "control down"
+      ],
+      [
+       "Ksft",
+       "shift down"
+      ],
+      [
+       "Kclk",
+       "caps lock down"
+      ]
+     ]
+    ],
+    [
+     "ekst",
+     [
+      [
+       "ks5\u0000",
+       "escape key"
+      ],
+      [
+       "ks3\u0000",
+       "delete key"
+      ],
+      [
+       "ks0\u0000",
+       "tab key"
+      ],
+      [
+       "ks$\u0000",
+       "return key"
+      ],
+      [
+       "ksG\u0000",
+       "clear key"
+      ],
+      [
+       "ksL\u0000",
+       "enter key"
+      ],
+      [
+       "ks~\u0000",
+       "up arrow key"
+      ],
+      [
+       "ks}\u0000",
+       "down arrow key"
+      ],
+      [
+       "ks{\u0000",
+       "left arrow key"
+      ],
+      [
+       "ks|\u0000",
+       "right arrow key"
+      ],
+      [
+       "ksr\u0000",
+       "help key"
+      ],
+      [
+       "kss\u0000",
+       "home key"
+      ],
+      [
+       "kst\u0000",
+       "page up key"
+      ],
+      [
+       "ksy\u0000",
+       "page down key"
+      ],
+      [
+       "ksu\u0000",
+       "forward del key"
+      ],
+      [
+       "ksw\u0000",
+       "end key"
+      ],
+      [
+       "ksz\u0000",
+       "F1 key"
+      ],
+      [
+       "ksx\u0000",
+       "F2 key"
+      ],
+      [
+       "ksc\u0000",
+       "F3 key"
+      ],
+      [
+       "ksv\u0000",
+       "F4 key"
+      ],
+      [
+       "ks`\u0000",
+       "F5 key"
+      ],
+      [
+       "ksa\u0000",
+       "F6 key"
+      ],
+      [
+       "ksb\u0000",
+       "F7 key"
+      ],
+      [
+       "ksd\u0000",
+       "F8 key"
+      ],
+      [
+       "kse\u0000",
+       "F9 key"
+      ],
+      [
+       "ksm\u0000",
+       "F10 key"
+      ],
+      [
+       "ksg\u0000",
+       "F11 key"
+      ],
+      [
+       "kso\u0000",
+       "F12 key"
+      ],
+      [
+       "ksi\u0000",
+       "F13 key"
+      ],
+      [
+       "ksk\u0000",
+       "F14 key"
+      ],
+      [
+       "ksq\u0000",
+       "F15 key"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Required Suite",
+   "desc": "Every application supports open, print, run, and quit",
+   "id": "reqd",
+   "events": [],
+   "classes": [],
+   "comparisons": [],
+   "enums": []
+  },
+  {
+   "name": "Standard Suite",
+   "desc": "Common terms for most applications",
+   "id": "core",
+   "events": [
+    {
+     "name": "open",
+     "desc": "Open the specified object(s)",
+     "code": "aevtodoc",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "run",
+     "desc": "Run an application.  Most applications will open an empty, untitled window.",
+     "code": "aevtoapp",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "reopen",
+     "desc": "Reactivate a running application.  Some applications will open a new untitled window if no window is open.",
+     "code": "aevtrapp",
+     "direct": "null",
+     "params": []
+    },
+    {
+     "name": "print",
+     "desc": "Print the specified object(s)",
+     "code": "aevtpdoc",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "quit",
+     "desc": "Quit an application",
+     "code": "aevtquit",
+     "direct": "null",
+     "params": [
+      [
+       "savo",
+       "saving"
+      ]
+     ]
+    },
+    {
+     "name": "close",
+     "desc": "Close an object",
+     "code": "coreclos",
+     "direct": "obj ",
+     "params": [
+      [
+       "savo",
+       "saving"
+      ],
+      [
+       "kfil",
+       "saving in"
+      ]
+     ]
+    },
+    {
+     "name": "count",
+     "desc": "Return the number of elements of an object",
+     "code": "corecnte",
+     "direct": "obj ",
+     "params": [
+      [
+       "kocl",
+       "each"
+      ]
+     ]
+    },
+    {
+     "name": "delete",
+     "desc": "Delete an object from its container. Note this does not work on script variables, only on elements of application classes.",
+     "code": "coredelo",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "duplicate",
+     "desc": "Duplicate one or more objects",
+     "code": "coreclon",
+     "direct": "obj ",
+     "params": [
+      [
+       "insh",
+       "to"
+      ],
+      [
+       "prdt",
+       "with properties"
+      ]
+     ]
+    },
+    {
+     "name": "exists",
+     "desc": "Verify if an object exists",
+     "code": "coredoex",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "make",
+     "desc": "Make a new element",
+     "code": "corecrel",
+     "direct": "null",
+     "params": [
+      [
+       "kocl",
+       "new"
+      ],
+      [
+       "insh",
+       "at"
+      ],
+      [
+       "data",
+       "with data"
+      ],
+      [
+       "prdt",
+       "with properties"
+      ]
+     ]
+    },
+    {
+     "name": "move",
+     "desc": "Move object(s) to a new location",
+     "code": "coremove",
+     "direct": "obj ",
+     "params": [
+      [
+       "insh",
+       "to"
+      ]
+     ]
+    },
+    {
+     "name": "save",
+     "desc": "Save an object",
+     "code": "coresave",
+     "direct": "obj ",
+     "params": [
+      [
+       "kfil",
+       "in"
+      ],
+      [
+       "fltp",
+       "as"
+      ]
+     ]
+    },
+    {
+     "name": "select",
+     "desc": "Make a selection",
+     "code": "miscslct",
+     "direct": "obj ",
+     "params": []
+    },
+    {
+     "name": "data size",
+     "desc": "(optional) Return the size in bytes of an object",
+     "code": "coredsiz",
+     "direct": "obj ",
+     "params": [
+      [
+       "rtyp",
+       "as"
+      ]
+     ]
+    },
+    {
+     "name": "suite info",
+     "desc": "(optional) Get information about event suite(s)",
+     "code": "coregtsi",
+     "direct": "type",
+     "params": [
+      [
+       "wrcd",
+       "in"
+      ]
+     ]
+    },
+    {
+     "name": "event info",
+     "desc": "(optional) Get information about the Apple events in a suite",
+     "code": "coregtei",
+     "direct": "type",
+     "params": [
+      [
+       "wrcd",
+       "in"
+      ]
+     ]
+    },
+    {
+     "name": "class info",
+     "desc": "(optional) Get information about an object class",
+     "code": "coreqobj",
+     "direct": "type",
+     "params": [
+      [
+       "wrcd",
+       "in"
+      ]
+     ]
+    }
+   ],
+   "classes": [
+    {
+     "name": "application",
+     "code": "capp",
+     "props": [
+      [
+       "pnam",
+       "name"
+      ],
+      [
+       "ID  ",
+       "id"
+      ],
+      [
+       "vers",
+       "version"
+      ],
+      [
+       "prun",
+       "running"
+      ],
+      [
+       "pisf",
+       "frontmost"
+      ],
+      [
+       "sele",
+       "selection"
+      ],
+      [
+       "pcli",
+       "clipboard"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "applications",
+     "code": "capp",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "document",
+     "code": "docu",
+     "props": [
+      [
+       "imod",
+       "modified"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "documents",
+     "code": "docu",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "file",
+     "code": "file",
+     "props": [
+      [
+       "psxp",
+       "POSIX path"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "files",
+     "code": "file",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "alias",
+     "code": "alis",
+     "props": [
+      [
+       "psxp",
+       "POSIX path"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "aliases",
+     "code": "alis",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "selection-object",
+     "code": "csel",
+     "props": [
+      [
+       "pcnt",
+       "contents"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "window",
+     "code": "cwin",
+     "props": [
+      [
+       "pbnd",
+       "bounds"
+      ],
+      [
+       "hclb",
+       "closeable"
+      ],
+      [
+       "ptit",
+       "titled"
+      ],
+      [
+       "pidx",
+       "index"
+      ],
+      [
+       "isfl",
+       "floating"
+      ],
+      [
+       "pmod",
+       "modal"
+      ],
+      [
+       "prsz",
+       "resizable"
+      ],
+      [
+       "iszm",
+       "zoomable"
+      ],
+      [
+       "pzum",
+       "zoomed"
+      ],
+      [
+       "pvis",
+       "visible"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "windows",
+     "code": "cwin",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "insertion point",
+     "code": "cins",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "insertion points",
+     "code": "cins",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    }
+   ],
+   "comparisons": [
+    [
+     "bgwt",
+     "starts with"
+    ],
+    [
+     "cont",
+     "contains"
+    ],
+    [
+     "ends",
+     "ends with"
+    ],
+    [
+     "=   ",
+     "="
+    ],
+    [
+     ">   ",
+     ">"
+    ],
+    [
+     ">=  ",
+     "\u2265"
+    ],
+    [
+     "<   ",
+     "<"
+    ],
+    [
+     "<=  ",
+     "\u2264"
+    ]
+   ],
+   "enums": [
+    [
+     "savo",
+     [
+      [
+       "yes ",
+       "yes"
+      ],
+      [
+       "no  ",
+       "no"
+      ],
+      [
+       "ask ",
+       "ask"
+      ]
+     ]
+    ],
+    [
+     "kfrm",
+     [
+      [
+       "indx",
+       "index"
+      ],
+      [
+       "name",
+       "named"
+      ],
+      [
+       "ID  ",
+       "id"
+      ]
+     ]
+    ],
+    [
+     "styl",
+     [
+      [
+       "plan",
+       "plain"
+      ],
+      [
+       "bold",
+       "bold"
+      ],
+      [
+       "ital",
+       "italic"
+      ],
+      [
+       "outl",
+       "outline"
+      ],
+      [
+       "shad",
+       "shadow"
+      ],
+      [
+       "undl",
+       "underline"
+      ],
+      [
+       "spsc",
+       "superscript"
+      ],
+      [
+       "sbsc",
+       "subscript"
+      ],
+      [
+       "strk",
+       "strikethrough"
+      ],
+      [
+       "smcp",
+       "small caps"
+      ],
+      [
+       "alcp",
+       "all caps"
+      ],
+      [
+       "lowc",
+       "all lowercase"
+      ],
+      [
+       "cond",
+       "condensed"
+      ],
+      [
+       "pexp",
+       "expanded"
+      ],
+      [
+       "hidn",
+       "hidden"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Text Suite",
+   "desc": "A set of basic classes for text processing",
+   "id": "TEXT",
+   "events": [],
+   "classes": [
+    {
+     "name": "character",
+     "code": "cha ",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "line",
+     "code": "clin",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "pjst",
+       "justification"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "lines",
+     "code": "clin",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "paragraph",
+     "code": "cpar",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "paragraphs",
+     "code": "cpar",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "text",
+     "code": "ctxt",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ],
+      [
+       "colr",
+       "color"
+      ],
+      [
+       "font",
+       "font"
+      ],
+      [
+       "ptsz",
+       "size"
+      ],
+      [
+       "psct",
+       "writing code"
+      ],
+      [
+       "txst",
+       "style"
+      ],
+      [
+       "ustl",
+       "uniform styles"
+      ],
+      [
+       "strq",
+       "quoted form"
+      ]
+     ],
+     "elements": [
+      "cha ",
+      "clin",
+      "cpar",
+      "ctxt",
+      "cwor"
+     ]
+    },
+    {
+     "name": "text flow",
+     "code": "cflo",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "pnam",
+       "name"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "text flows",
+     "code": "cflo",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "text style info",
+     "code": "tsty",
+     "props": [
+      [
+       "onst",
+       "on styles"
+      ],
+      [
+       "ofst",
+       "off styles"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "text style infos",
+     "code": "tsty",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "word",
+     "code": "cwor",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "words",
+     "code": "cwor",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    }
+   ],
+   "comparisons": [],
+   "enums": [
+    [
+     "just",
+     [
+      [
+       "left",
+       "left"
+      ],
+      [
+       "rght",
+       "right"
+      ],
+      [
+       "cent",
+       "center"
+      ],
+      [
+       "full",
+       "full"
+      ]
+     ]
+    ],
+    [
+     "styl",
+     [
+      [
+       "plan",
+       "plain"
+      ],
+      [
+       "bold",
+       "bold"
+      ],
+      [
+       "ital",
+       "italic"
+      ],
+      [
+       "outl",
+       "outline"
+      ],
+      [
+       "shad",
+       "shadow"
+      ],
+      [
+       "undl",
+       "underline"
+      ],
+      [
+       "spsc",
+       "superscript"
+      ],
+      [
+       "sbsc",
+       "subscript"
+      ],
+      [
+       "strk",
+       "strikethrough"
+      ],
+      [
+       "smcp",
+       "small caps"
+      ],
+      [
+       "alcp",
+       "all caps"
+      ],
+      [
+       "lowc",
+       "all lowercase"
+      ],
+      [
+       "cond",
+       "condensed"
+      ],
+      [
+       "pexp",
+       "expanded"
+      ],
+      [
+       "hidn",
+       "hidden"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "QuickDraw Graphics Suite",
+   "desc": "A set of basic classes for graphics",
+   "id": "qdrw",
+   "events": [],
+   "classes": [
+    {
+     "name": "arc",
+     "code": "carc",
+     "props": [
+      [
+       "parc",
+       "arc angle"
+      ],
+      [
+       "pbnd",
+       "bounds"
+      ],
+      [
+       "pdrt",
+       "definition rect"
+      ],
+      [
+       "flcl",
+       "fill color"
+      ],
+      [
+       "flpt",
+       "fill pattern"
+      ],
+      [
+       "ppcl",
+       "pen color"
+      ],
+      [
+       "pppa",
+       "pen pattern"
+      ],
+      [
+       "ppwd",
+       "pen width"
+      ],
+      [
+       "pang",
+       "start angle"
+      ],
+      [
+       "pptm",
+       "transfer mode"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "arcs",
+     "code": "carc",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "drawing area",
+     "code": "cdrw",
+     "props": [
+      [
+       "pbcl",
+       "background color"
+      ],
+      [
+       "pbpt",
+       "background pattern"
+      ],
+      [
+       "cltb",
+       "color table"
+      ],
+      [
+       "gobs",
+       "ordering"
+      ],
+      [
+       "pnam",
+       "name"
+      ],
+      [
+       "pnel",
+       "default location"
+      ],
+      [
+       "pdpt",
+       "pixel depth"
+      ],
+      [
+       "psct",
+       "writing code"
+      ],
+      [
+       "ptxc",
+       "text color"
+      ],
+      [
+       "ptxf",
+       "default font"
+      ],
+      [
+       "ptps",
+       "default size"
+      ],
+      [
+       "txst",
+       "style"
+      ],
+      [
+       "pupd",
+       "update on change"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "drawing areas",
+     "code": "cdrw",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "graphic line",
+     "code": "glin",
+     "props": [
+      [
+       "pstp",
+       "start point"
+      ],
+      [
+       "pend",
+       "end point"
+      ],
+      [
+       "pdst",
+       "dash style"
+      ],
+      [
+       "arro",
+       "arrow style"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "graphic lines",
+     "code": "glin",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "graphic object",
+     "code": "cgob",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "graphic objects",
+     "code": "cgob",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "graphic shape",
+     "code": "cgsh",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "graphic shapes",
+     "code": "cgsh",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "graphic text",
+     "code": "cgtx",
+     "props": [
+      [
+       "colr",
+       "color"
+      ],
+      [
+       "font",
+       "font"
+      ],
+      [
+       "ptsz",
+       "size"
+      ],
+      [
+       "ustl",
+       "uniform styles"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "graphic group",
+     "code": "cpic",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "graphic groups",
+     "code": "cpic",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "oval",
+     "code": "covl",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "ovals",
+     "code": "covl",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "pixel",
+     "code": "cpxl",
+     "props": [
+      [
+       "colr",
+       "color"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "pixels",
+     "code": "cpxl",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "pixel map",
+     "code": "cpix",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "pixel maps",
+     "code": "cpix",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "polygon",
+     "code": "cpgn",
+     "props": [
+      [
+       "ptlt",
+       "point list"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "polygons",
+     "code": "cpgn",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "rectangle",
+     "code": "crec",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "rectangles",
+     "code": "crec",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "rounded rectangle",
+     "code": "crrc",
+     "props": [
+      [
+       "pchd",
+       "corner curve height"
+      ],
+      [
+       "pcwd",
+       "corner curve width"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "rounded rectangles",
+     "code": "crrc",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    }
+   ],
+   "comparisons": [],
+   "enums": [
+    [
+     "tran",
+     [
+      [
+       "cpy ",
+       "copy pixels"
+      ],
+      [
+       "ncpy",
+       "not copy pixels"
+      ],
+      [
+       "or  ",
+       "or pixels"
+      ],
+      [
+       "ntor",
+       "not or pixels"
+      ],
+      [
+       "bic ",
+       "bic pixels"
+      ],
+      [
+       "nbic",
+       "not bic pixels"
+      ],
+      [
+       "xor ",
+       "xor pixels"
+      ],
+      [
+       "nxor",
+       "not xor pixels"
+      ],
+      [
+       "addo",
+       "add over pixels"
+      ],
+      [
+       "addp",
+       "add pin pixels"
+      ],
+      [
+       "subo",
+       "sub over pixels"
+      ],
+      [
+       "subp",
+       "sub pin pixels"
+      ],
+      [
+       "admx",
+       "ad max pixels"
+      ],
+      [
+       "admn",
+       "ad min pixels"
+      ],
+      [
+       "blnd",
+       "blend pixels"
+      ]
+     ]
+    ],
+    [
+     "arro",
+     [
+      [
+       "arno",
+       "no arrow"
+      ],
+      [
+       "arst",
+       "arrow at start"
+      ],
+      [
+       "aren",
+       "arrow at end"
+      ],
+      [
+       "arbo",
+       "arrow at both ends"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "QuickDraw Graphics Supplemental Suite",
+   "desc": "Defines transformations of graphic objects",
+   "id": "qdsp",
+   "events": [],
+   "classes": [
+    {
+     "name": "drawing area",
+     "code": "cdrw",
+     "props": [
+      [
+       "prot",
+       "rotation"
+      ],
+      [
+       "pscl",
+       "scale"
+      ],
+      [
+       "ptrs",
+       "translation"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "drawing areas",
+     "code": "cdrw",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "graphic group",
+     "code": "cpic",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "graphic groups",
+     "code": "cpic",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    }
+   ],
+   "comparisons": [],
+   "enums": []
+  },
+  {
+   "name": "Table Suite",
+   "desc": "Classes for manipulating tables",
+   "id": "tbls",
+   "events": [],
+   "classes": [
+    {
+     "name": "cell",
+     "code": "ccel",
+     "props": [
+      [
+       "pfor",
+       "formula"
+      ],
+      [
+       "ppro",
+       "protection"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "cells",
+     "code": "ccel",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "column",
+     "code": "ccol",
+     "props": [
+      [
+       "pnam",
+       "name"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "columns",
+     "code": "ccol",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "row",
+     "code": "crow",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "rows",
+     "code": "crow",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "table",
+     "code": "ctbl",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "tables",
+     "code": "ctbl",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    }
+   ],
+   "comparisons": [],
+   "enums": [
+    [
+     "prtn",
+     [
+      [
+       "nmod",
+       "read only"
+      ],
+      [
+       "fpro",
+       "formulas protected"
+      ],
+      [
+       "modf",
+       "read/write"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Macintosh Connectivity Classes",
+   "desc": "Classes relating to Apple Macintosh personal computer connectivity",
+   "id": "macc",
+   "events": [],
+   "classes": [
+    {
+     "name": "device specification",
+     "code": "cdev",
+     "props": [
+      [
+       "pALL",
+       "properties"
+      ],
+      [
+       "pdvt",
+       "device type"
+      ],
+      [
+       "pdva",
+       "device address"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "device specifications",
+     "code": "cdev",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "address specification",
+     "code": "cadr",
+     "props": [
+      [
+       "pALL",
+       "properties"
+      ],
+      [
+       "pcon",
+       "conduit"
+      ],
+      [
+       "pprt",
+       "protocol"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "address specifications",
+     "code": "cadr",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "ADB address",
+     "code": "cadb",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "ID  ",
+       "ID"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "ADB addresses",
+     "code": "cadb",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "AppleTalk address",
+     "code": "cat ",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "patm",
+       "AppleTalk machine"
+      ],
+      [
+       "patz",
+       "AppleTalk zone"
+      ],
+      [
+       "patt",
+       "AppleTalk type"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "AppleTalk addresses",
+     "code": "cat ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "bus slot",
+     "code": "cbus",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "ID  ",
+       "ID"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "bus slots",
+     "code": "cbus",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "Ethernet address",
+     "code": "cen ",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "ID  ",
+       "ID"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "Ethernet addresses",
+     "code": "cen ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "FireWire address",
+     "code": "cfw ",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "ID  ",
+       "ID"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "FireWire addresses",
+     "code": "cfw ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "IP address",
+     "code": "cip ",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "ID  ",
+       "ID"
+      ],
+      [
+       "pdns",
+       "DNS form"
+      ],
+      [
+       "ppor",
+       "port"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "IP addresses",
+     "code": "cip ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "LocalTalk address",
+     "code": "clt ",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "pnet",
+       "network"
+      ],
+      [
+       "pnod",
+       "node"
+      ],
+      [
+       "psoc",
+       "socket"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "LocalTalk addresses",
+     "code": "clt ",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "SCSI address",
+     "code": "cscs",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "pscb",
+       "SCSI bus"
+      ],
+      [
+       "ID  ",
+       "ID"
+      ],
+      [
+       "pslu",
+       "LUN"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "SCSI addresses",
+     "code": "cscs",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "Token Ring address",
+     "code": "ctok",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "ID  ",
+       "ID"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "Token Ring addresses",
+     "code": "ctok",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "USB address",
+     "code": "cusb",
+     "props": [
+      [
+       "c@#^",
+       "<inheritance>"
+      ],
+      [
+       "pnam",
+       "name"
+      ]
+     ],
+     "elements": []
+    },
+    {
+     "name": "USB Addresses",
+     "code": "cusb",
+     "props": [
+      [
+       "c@#!",
+       ""
+      ]
+     ],
+     "elements": []
+    }
+   ],
+   "comparisons": [],
+   "enums": [
+    [
+     "edvt",
+     [
+      [
+       "ehd ",
+       "hard disk drive"
+      ],
+      [
+       "efd ",
+       "floppy disk drive"
+      ],
+      [
+       "ecd ",
+       "CD ROM drive"
+      ],
+      [
+       "edvd",
+       "DVD drive"
+      ],
+      [
+       "edst",
+       "storage device"
+      ],
+      [
+       "ekbd",
+       "keyboard"
+      ],
+      [
+       "emou",
+       "mouse"
+      ],
+      [
+       "etrk",
+       "trackball"
+      ],
+      [
+       "edtp",
+       "trackpad"
+      ],
+      [
+       "edpd",
+       "pointing device"
+      ],
+      [
+       "edvm",
+       "video monitor"
+      ],
+      [
+       "edlc",
+       "LCD display"
+      ],
+      [
+       "edds",
+       "display"
+      ],
+      [
+       "edmm",
+       "modem"
+      ],
+      [
+       "ecpc",
+       "PC card"
+      ],
+      [
+       "edpi",
+       "PCI card"
+      ],
+      [
+       "ednb",
+       "NuBus card"
+      ],
+      [
+       "edpr",
+       "printer"
+      ],
+      [
+       "edsp",
+       "speakers"
+      ],
+      [
+       "ecmi",
+       "microphone"
+      ]
+     ]
+    ],
+    [
+     "econ",
+     [
+      [
+       "eadb",
+       "ADB"
+      ],
+      [
+       "ecpp",
+       "printer port"
+      ],
+      [
+       "ecmp",
+       "modem port"
+      ],
+      [
+       "empp",
+       "modem printer port"
+      ],
+      [
+       "eclt",
+       "LocalTalk"
+      ],
+      [
+       "ecen",
+       "Ethernet"
+      ],
+      [
+       "etok",
+       "Token Ring"
+      ],
+      [
+       "ecsc",
+       "SCSI"
+      ],
+      [
+       "ecus",
+       "USB"
+      ],
+      [
+       "ecfw",
+       "FireWire"
+      ],
+      [
+       "ecir",
+       "infrared"
+      ],
+      [
+       "ecpc",
+       "PC card"
+      ],
+      [
+       "ecpi",
+       "PCI bus"
+      ],
+      [
+       "enub",
+       "NuBus"
+      ],
+      [
+       "ecpd",
+       "PDS slot"
+      ],
+      [
+       "eccm",
+       "Comm slot"
+      ],
+      [
+       "ecmn",
+       "monitor out"
+      ],
+      [
+       "ecvo",
+       "video out"
+      ],
+      [
+       "ecvi",
+       "video in"
+      ],
+      [
+       "ecao",
+       "audio out"
+      ],
+      [
+       "ecai",
+       "audio line in"
+      ],
+      [
+       "ecal",
+       "audio line out"
+      ],
+      [
+       "ecmi",
+       "microphone"
+      ]
+     ]
+    ],
+    [
+     "epro",
+     [
+      [
+       "epsr",
+       "serial"
+      ],
+      [
+       "epat",
+       "AppleTalk"
+      ],
+      [
+       "epip",
+       "IP"
+      ],
+      [
+       "ecsc",
+       "SCSI"
+      ],
+      [
+       "eadb",
+       "ADB"
+      ],
+      [
+       "ecfw",
+       "FireWire"
+      ],
+      [
+       "epir",
+       "IrDA"
+      ],
+      [
+       "epit",
+       "IRTalk"
+      ],
+      [
+       "ecus",
+       "USB"
+      ],
+      [
+       "ecpc",
+       "PC card"
+      ],
+      [
+       "ecpi",
+       "PCI bus"
+      ],
+      [
+       "enub",
+       "NuBus"
+      ],
+      [
+       "ebus",
+       "bus"
+      ],
+      [
+       "epmv",
+       "Macintosh video"
+      ],
+      [
+       "epsg",
+       "SVGA"
+      ],
+      [
+       "epsv",
+       "S video"
+      ],
+      [
+       "epau",
+       "analog audio"
+      ],
+      [
+       "epda",
+       "digital audio"
+      ],
+      [
+       "epps",
+       "PostScript"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Type Names Suite",
+   "desc": "Terminology for Registry data types",
+   "id": "tpnm",
+   "events": [],
+   "classes": [
+    {
+     "name": "type class info",
+     "code": "gcli",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "type event info",
+     "code": "evin",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "plain text",
+     "code": "TEXT",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "string",
+     "code": "TEXT",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "bounding rectangle",
+     "code": "qdrt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "point",
+     "code": "QDpt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "fixed",
+     "code": "fixd",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "location reference",
+     "code": "insl",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "application dictionary",
+     "code": "aete",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "color table",
+     "code": "clrt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "dash style",
+     "code": "tdas",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "double integer",
+     "code": "comp",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "extended real",
+     "code": "exte",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "fixed point",
+     "code": "fpnt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "fixed rectangle",
+     "code": "frct",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "long fixed",
+     "code": "lfxd",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "long fixed point",
+     "code": "lfpt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "long fixed rectangle",
+     "code": "lfrc",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "long point",
+     "code": "lpnt",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "long rectangle",
+     "code": "lrct",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "machine location",
+     "code": "mLoc",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "menu",
+     "code": "cmnu",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "menu item",
+     "code": "cmen",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "null",
+     "code": "null",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "pixel map record",
+     "code": "tpmm",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "PostScript picture",
+     "code": "EPS ",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "RGB16 color",
+     "code": "tr16",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "RGB96 color",
+     "code": "tr96",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "small integer",
+     "code": "shor",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "small real",
+     "code": "sing",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "system dictionary",
+     "code": "aeut",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "rotation",
+     "code": "trot",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "scrap styles",
+     "code": "styl",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "TIFF picture",
+     "code": "TIFF",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "version",
+     "code": "vers",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "unsigned integer",
+     "code": "magn",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "type property info",
+     "code": "pinf",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "type element info",
+     "code": "elin",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "type parameter info",
+     "code": "pmin",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "type suite info",
+     "code": "suin",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "JPEG picture",
+     "code": "JPEG",
+     "props": [],
+     "elements": []
+    },
+    {
+     "name": "GIF picture",
+     "code": "GIFf",
+     "props": [],
+     "elements": []
+    }
+   ],
+   "comparisons": [],
+   "enums": []
+  }
+ ]
+}

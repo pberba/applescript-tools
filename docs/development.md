@@ -42,3 +42,7 @@ Requirements:
 | [analyzers.md](analyzers.md) | writing an analyzer to rewrite the output, and the AST-stability contract |
 | [scripting-dictionaries.md](scripting-dictionaries.md) | adding your own `.sdef` so an app's terms resolve |
 | [testing.md](testing.md) | the test suite, fixtures, and debugging a wrong decompilation |
+| [compiler.md](compiler.md) | the offline compiler: AppleScript source → the decompiler's AST, without `osacompile` |
+| [emulator.md](emulator.md) | triaging with `applescript_emulate`: the report, getting further, inputs, options |
+| [answers-file.md](answers-file.md) | answering what the emulator can't, and changing the fake Mac |
+| [emulation-model.md](emulation-model.md) | what the emulator models (paths, shell, network, apps, ObjC), its limits, where each IOC comes from, and the code layout |

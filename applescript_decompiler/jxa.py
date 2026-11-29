@@ -36,7 +36,11 @@ def is_jxa(path):
 def extract_jxa_source(path):
     """Return the JavaScript source of a compiled JXA script."""
     with open(resolve_script_path(path), "rb") as f:
-        data = f.read()
+        return jxa_source(f.read())
+
+
+def jxa_source(data):
+    """Return the JavaScript source of a compiled JXA script held in memory."""
     if not data.startswith(JXA_MAGIC):
         raise ValueError("not a compiled JXA script")
     end = len(data)

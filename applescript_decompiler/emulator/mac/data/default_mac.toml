@@ -1,0 +1,122 @@
+# The fake Mac the emulator pretends to be.
+#
+# Every value here is invented. When one of them shows up in a report (a
+# path under the home folder, the hostname, the public IP), the report marks
+# it as coming from the profile, not from the script.
+#
+# An answers file (--answers) can override any part of this: the same
+# sections, with only the values you change. `applescript_emulate
+# --print-defaults` prints this file.
+
+clock = "2026-01-05T09:30:00"  # `current date`; `delay` and `sleep` advance it
+
+[profile]
+user = "user"                  # short user name; the home folder is /Users/<user>
+long_user = "Test User"
+uid = 501
+computer_name = "Test Mac"
+hostname = "test-mac"
+boot_volume = "Macintosh HD"
+os_version = "15.1"
+build_version = "24B83"
+arch = "arm64"
+cpu = "ARM64E"
+memory_mb = 16384
+locale = "en_US"
+languages = ["en-US"]
+timezone = "America/Los_Angeles"
+
+# hardware, for sysctl, ioreg and system_profiler: an ordinary physical Mac,
+# so VM and sandbox checks see nothing unusual
+hw_model = "Mac14,2"
+model_name = "MacBook Air"
+chip = "Apple M2"
+cpu_cores = 8
+serial = "C02EMU0TEST1"
+hardware_uuid = "5F3C2A1B-8D4E-4F6A-9B7C-0D1E2F3A4B5C"
+boot_time = "2026-01-05T08:00:00"
+
+# network: documentation-range addresses (RFC 5737), never real hosts
+ip = "192.0.2.10"              # local address (ifconfig, system info)
+mac = "00:00:5e:00:53:01"
+public_ip = "198.51.100.23"    # what api.ipify.org & co return
+country = "US"
+region = "California"
+city = "San Jose"
+
+# what is running and installed (pgrep, ps, System Events, ls /Applications)
+users = ["user"]
+processes = ["Finder", "Dock", "SystemUIServer", "Safari", "Terminal"]
+applications = ["Safari.app", "Google Chrome.app", "Mail.app", "Notes.app", "Slack.app",
+                "Microsoft Word.app", "Spotify.app", "Visual Studio Code.app"]
+
+# replies the user would give
+dialog_text = "test"           # text typed into a dialog that has no default answer
+clipboard = ""                 # the clipboard's text
+
+[filesystem]
+# Folders that exist on the virtual disk (~ is the home folder). Each
+# application in [profile] applications also exists in /Applications.
+folders = [
+    "/tmp", "/Users", "/Applications", "/Library", "/System", "/private/var/folders/xx/T",
+    "~", "~/Desktop", "~/Documents", "~/Downloads", "~/Movies", "~/Music", "~/Pictures", "~/Public",
+    "~/Library", "~/Library/Application Support", "~/Library/Preferences", "~/Library/Caches",
+    "~/Library/LaunchAgents", "~/.Trash",
+]
+
+[filesystem.files]
+# Files that exist, with their text, e.g.
+# "~/Documents/todo.txt" = "buy milk"
+
+[sysctl]
+# Values `sysctl NAME` prints. {name} is the [profile] value of that name;
+# also {memsize} (bytes), {boot_secs}, {boot_ctime}, {arm64} and {x86_64}
+# (1 or 0). Names not listed here are questions.
+"hw.model" = "{hw_model}"
+"hw.ncpu" = "{cpu_cores}"
+"hw.logicalcpu" = "{cpu_cores}"
+"hw.physicalcpu" = "{cpu_cores}"
+"hw.activecpu" = "{cpu_cores}"
+"hw.memsize" = "{memsize}"
+"hw.machine" = "{arch}"
+"machdep.cpu.brand_string" = "{chip}"
+"kern.hostname" = "{hostname}"
+"kern.osproductversion" = "{os_version}"
+"kern.osversion" = "{build_version}"
+"kern.ostype" = "Darwin"
+"kern.osrelease" = "24.1.0"
+"kern.boottime" = "{{ sec = {boot_secs}, usec = 0 }} {boot_ctime}"
+"kern.hv_vmm_present" = "0"     # 0: not a virtual machine
+"kern.hv_support" = "1"
+"sysctl.proc_translated" = "0"  # 0: not running under Rosetta
+"hw.optional.arm64" = "{arm64}"
+"hw.optional.x86_64" = "{x86_64}"
+"kern.uuid" = "{hardware_uuid}"
+"kern.secure_kernel" = "0"
+
+[assume_files]
+# With --assume-files, a folder the virtual disk doesn't have pretends to
+# hold one entry: the first rule whose glob matches the folder's path, else
+# default_entry. Add rules (in your answers file) with the names the script
+# filters on, so it takes the paths it would take on a real Mac.
+default_entry = "emulated"
+
+[[assume_files.rules]]
+match = "*/Google/Chrome*"
+entries = ["Default"]
+
+[[assume_files.rules]]
+match = "*/Chromium*"
+entries = ["Default"]
+
+[[assume_files.rules]]
+match = "*/BraveSoftware/*"
+entries = ["Default"]
+
+[[assume_files.rules]]
+match = "*/Microsoft Edge*"
+entries = ["Default"]
+
+[[assume_files.rules]]
+match = "*/Firefox/Profiles"
+entries = ["emulated.default-release"]

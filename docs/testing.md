@@ -74,6 +74,33 @@ New enum members go at the end.
   `.js` source (any OS).
 - Fresh `.scpt` and `.scptd` builds, and the CLI output, are checked on macOS.
 
+### `tests/test_loading.py`: scripts from memory and zips
+
+Loading from bytes must give the same AST as loading the file, and
+`applescript_decompile` on an encrypted zip must print what it prints for
+the script itself (compiled, JXA, or source text). Uses checked-in builds and
+the `zip` command; no `osacompile`.
+
+### `tests/test_emulator.py`: emulator (macOS for most)
+
+Small scripts are compiled run-only, decompiled and emulated; the tests check
+the trace, the report and the final variables. Nothing is executed.
+
+### `tests/test_emulator_differential.py`: emulator vs AppleScript (opt-in)
+
+```shell
+RUN_OSASCRIPT=1 uv run --with pytest pytest tests/test_emulator_differential.py
+```
+
+This is the only test that runs AppleScript. Each case computes something
+(text, numbers, lists, records, handlers, script objects, errors) and
+returns it. `osascript -s s` and the emulator must return the same value, or
+fail with the same error number. `tests/differential.py` checks every case
+against a denylist (shell, applications, files, dialogs, nested scripts)
+before compiling it. Add a case whenever the emulator's semantics change. To
+find out what AppleScript really does, ask `osascript -s s -e 'return …'`
+rather than the docs.
+
 ## Debugging
 
 - `applescript_decompile -d script.scpt` prints the disassembly while
