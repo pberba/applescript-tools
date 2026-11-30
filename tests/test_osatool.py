@@ -41,12 +41,12 @@ def test_emulate_json_follows_the_verbosity_of_the_text_report(tmp_path, capsys)
         return json.loads(capsys.readouterr().out)
 
     brief = printed("-o", str(tmp_path / "full.json"))
-    assert list(brief) == ["status", "steps", "dropped_files", "iocs"]
+    assert list(brief) == ["status", "steps", "warnings", "dropped_files", "iocs"] and brief["warnings"] == []
     assert brief["iocs"]["shell_commands"] == ["echo hi > /tmp/emu_levels.txt"]
     dropped = brief["dropped_files"]
     assert [sorted(f) for f in dropped] == [["path", "sha256", "size", "type"]] and dropped[0]["size"] == 3
     trace = printed("-v")
-    assert list(trace) == ["status", "steps", "events", "dropped_files", "iocs"]
+    assert list(trace) == ["status", "steps", "warnings", "not_emulated", "events", "dropped_files", "iocs"]
     assert [e["kind"] for e in trace["events"]] == ["shell", "file_write"]
     assert trace["dropped_files"][0]["events"] == [trace["events"][1]["seq"]] and "text" not in trace["dropped_files"][0]
     everything = printed("-vv")

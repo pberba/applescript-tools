@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import posixpath
 import re
 from urllib.parse import urlparse
 
@@ -375,7 +376,8 @@ _SHOW = {
     "error_skipped": lambda e: f"skipped statement after error {e['number']}: {_clip(e['message'], 150)}",
     "command": lambda e: e["command"],
     "assumption": lambda e: f"assumed {e['assumed']} for unknown condition {_clip(e['condition'], 100)}",
-    "uncaught_error": lambda e: f"uncaught error {e['number']}: {e['message']}",
+    "uncaught_error": lambda e: f"uncaught error {e['number']}: {e['message']}" + _gap(e),
+    "caught_error": lambda e: f"the script's try caught error {e['number']}: {e['message']}" + _gap(e),
     "emulator_error": lambda e: f"emulator error: {e['error']}",
     "stop": lambda e: f"stopped: {e['reason']}",
 }
@@ -471,6 +473,73 @@ def format_event(e: dict, verbose: bool = False):
     )
     where = f"  [{e['handler']}]" if e.get("handler") and verbose else ""
     return f"{e['seq']:4d}  {e['kind']:<16} {text if e['kind'] == 'shell' else _clip(text, 300)}{where}"
+
+
+def _gap(e: dict) -> str:
+    return "  (may be an emulator gap)" if e.get("gap") else ""
+
+
+def not_emulated(report: dict) -> dict:
+    """What the script used that the emulator has no model for, so that a
+    report that looks complete isn't taken for one: {area: [{name, count}]}.
+
+    - `shell`: programs and shell syntax the mini shell doesn't model (not
+      downloads, or commands unknown only because their input was);
+    - `objc`: AppleScriptObjC methods with no rule (`Class method`);
+    - `apps`: per application, commands and properties nothing answered;
+    - `errors`: errors of a kind the emulator raises when it has no rule for
+      what the script did (`gap` in the trace). A script's own `try` hides
+      them, and the script then takes its error path.
+
+    Their results are unknown, so the script may do more on a real Mac."""
+    found: dict = {}
+
+    def add(area, name, app=None):
+        names = found.setdefault(area, {}) if app is None else found.setdefault(area, {}).setdefault(app, {})
+        names[name] = names.get(name, 0) + 1
+
+    ran = {posixpath.basename(p) for p in report["iocs"].get("files_executed") or []}  # its own files, not programs
+    for e in report["events"]:
+        kind = e["kind"]
+        if kind == "shell" and _shell_gap(e.get("unhandled")) and e["unhandled"] not in ran:
+            add("shell", _clip(e["unhandled"], 60))
+        elif kind == "objc_call" and e.get("unmodelled"):
+            add("objc", e["unmodelled"])
+        elif kind == "apple_event" and e.get("unmodelled"):
+            add("apps", _clip(_oneline(e["command"]), 80), e["app"])
+        elif kind == "app_get" and e.get("answered_by") == "unanswered":
+            add("apps", _clip("get " + _oneline(e["specifier"]), 80), e["app"])
+        elif kind in ("caught_error", "uncaught_error") and e.get("gap"):
+            add("errors", _clip(str(e["message"]), 100))
+
+    def listed(names):
+        return [{"name": n, "count": c} for n, c in names.items()]
+
+    return {area: {app: listed(n) for app, n in names.items()} if area == "apps" else listed(names)
+            for area, names in found.items()}
+
+
+def warnings(report: dict) -> list:
+    """`not_emulated` in a line or two, for the end of the short report."""
+    gaps = report.get("not_emulated") or {}
+    counts = [f"{len(gaps[a])} {what}" for a, what in (("shell", "shell command(s)"), ("objc", "ObjC method(s)")) if a in gaps]
+    counts += [f"{len(items)} {app} request(s)" for app, items in sorted((gaps.get("apps") or {}).items())]
+    out = []
+    if counts:
+        out.append(f"not emulated: {', '.join(counts)}. Their results are unknown, so the script may do more on a "
+                   "real Mac. -v lists them.")
+    if "errors" in gaps:
+        out.append(f"{len(gaps['errors'])} error(s) may be emulator gaps, not what a real Mac would do: the script "
+                   "may have taken an error path it wouldn't take there. -v lists them.")
+    return out
+
+
+def _shell_gap(reason) -> bool:
+    """A shell command left unanswered because the mini shell has no model
+    for it: not a download, and not one whose input was already unknown."""
+    if not reason or reason in ("emulator error", "curl", "wget"):  # a bug is a model_error; a download isn't run
+        return False
+    return not reason.startswith("download ") and "unknown" not in reason
 
 
 def next_steps(report: dict, used: dict) -> list:
@@ -579,6 +648,18 @@ def format_text(report: dict, verbose: int = 0, defang: str = "iocs") -> str:
         summary += [f"  {t:<{width}}  {o}".rstrip() for t, o in shown]
         if len(found) > limit:
             summary.append(f"  … {len(found) - limit} more (see --json)")
+    gaps = (report.get("not_emulated") or {}) if level >= 1 else {}
+    if gaps:
+        summary += ["", "== Not emulated ==",
+                    "(no model for these, so their results are unknown: the script may do more on a real Mac)"]
+        groups = [(a, gaps[a]) for a in ("shell", "objc") if a in gaps] + sorted((gaps.get("apps") or {}).items())
+        if "errors" in gaps:
+            groups.append(("errors that may be emulator gaps", gaps["errors"]))
+        for title, items in groups:
+            summary.append(f"{title}:")
+            summary += [f"  {i['name']}" + (f"  (x{i['count']})" if i["count"] > 1 else "") for i in items[:15]]
+            if len(items) > 15:
+                summary.append(f"  … {len(items) - 15} more (see --json)")
     if report["unanswered"] and verbose:
         summary += ["", "== Unanswered =="]
         for q in report["unanswered"]:
@@ -588,6 +669,8 @@ def format_text(report: dict, verbose: int = 0, defang: str = "iocs") -> str:
         summary += ["", "== Next steps =="]
         summary += [f"  - {h}" for h in report["next_steps"]]
     summary += ["", f"status: {report['status']}   steps: {report['steps']}"]
+    if not level:
+        summary += [f"warning: {w}" for w in report.get("warnings") or []]
     if not verbose:
         more = [f"{len(items)} {what}" for items, what in (
             (report["decoded_strings"], "decoded string(s)"), (report["unanswered"], "unanswered question(s)"),
@@ -630,8 +713,8 @@ def report_json(report: dict, verbose: int = 2) -> dict:
     out["iocs_defanged"] = defang_iocs(report["iocs"])
     if verbose >= 2:
         return out
-    keys = ("status", "steps") + (("events",) if verbose else ()) + ("dropped_files", "iocs")
-    out = {k: out[k] for k in keys}
+    keys = ("status", "steps", "warnings") + (("not_emulated", "events") if verbose else ()) + ("dropped_files", "iocs")
+    out = {k: out[k] for k in keys if k in out}
     hidden = ("text", "hex") if verbose else ("text", "hex", "events")  # `events`: the trace's numbers
     out["dropped_files"] = [{k: v for k, v in f.items() if k not in hidden} for f in files]
     return out

@@ -27,10 +27,14 @@ class EmulatorSignal(Exception):
 
 
 class ASError(EmulatorSignal):
-    """An AppleScript error (`error "msg" number n`), catchable by `try`."""
+    """An AppleScript error (`error "msg" number n`), catchable by `try`.
+    `gap`: the emulator raised it because it has no rule for what the
+    script did, so a real Mac may well not raise it."""
 
-    def __init__(self, message: Any = "", number: int = -2700, partial: Any = None, offending: Any = None):
+    def __init__(self, message: Any = "", number: int = -2700, partial: Any = None, offending: Any = None,
+                 gap: bool = False):
         super().__init__(message)
+        self.gap = gap
         self.message = message
         self.number = number
         self.partial = partial

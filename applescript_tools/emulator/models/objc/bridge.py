@@ -80,9 +80,23 @@ class ObjCBridge(Foundation, Network, Process, Files, AppKit, Scripting):
         if result is not UNHANDLED:
             self.emu.update_event(seq, modelled=True, result=to_json(self.unwrap(result, True)))
             return [result] + [V.MISSING] * outs if outs else result
+        missing = self._no_rule_for(target, name, args)
+        if missing:
+            self.emu.update_event(seq, unmodelled=missing)
         if outs:
             return [V.ObjCRef(call)] + [V.Unknown(f"out parameter {i + 1} of {call}", seq) for i in range(outs)]
         return V.ObjCRef(call)
+
+    def _no_rule_for(self, target, name: str, args: list):
+        """`Class method` when this unknown result is the model's doing: it
+        has no rule for the method. None when the call is unknown because
+        its receiver or an argument already was."""
+        if any(V.is_unknown(self.unwrap(a)) for a in args):
+            return None
+        cls = getattr(target, "cls", None)
+        if cls:
+            return f"{cls} {name}"
+        return name if getattr(target, "label", None) == "current application" else None
 
     def perform_selector(self, target: V.ScriptObject, name: str, args):
         """(result,) for an NSObject `performSelector…` call on a script

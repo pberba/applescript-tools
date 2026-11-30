@@ -1436,6 +1436,79 @@ do shell script "mkdir -p /tmp/emu_" & n & " && echo x > ~/Documents/emu_note.tx
     assert "~/Documents/emu_note.txt" in text and "profile: hostname" in text
 
 
+def test_what_the_emulator_has_no_model_for_is_listed(tmp_path, capsys):
+    """The report says what the script used that isn't emulated, so a report
+    that looks complete isn't taken for one: shell programs, ObjC methods
+    and app properties with no model, and errors the emulator raises because
+    it has no rule for what the script did (`gap`). A script's own `try`
+    hides those: every caught error is an event, and the likely gaps are
+    listed. What is unknown only because its input was, a download, or an
+    error a Mac raises too, isn't listed. The short report has a warning
+    line; -v has the list."""
+    from applescript_tools.cli import main
+
+    src = tmp_path / "gaps.applescript"
+    src.write_text('''
+use framework "Foundation"
+use scripting additions
+
+set x to 1
+try
+    set (name of x) to "a"
+end try
+try
+    error "mine" number 77
+end try
+try
+    set y to item 5 of {1, 2}
+end try
+try
+    set z to nope of {a:1}
+end try
+do shell script "sqlite3 /tmp/emu_gaps.db 'select 1'"
+do shell script "sqlite3 /tmp/emu_gaps.db 'select 2'"
+do shell script "curl -s https://example.invalid/a"
+set s to current application's NSScreen's mainScreen()
+s's frame()
+tell application "Finder" to set v to id
+tell application "Finder" to activate
+''')
+    r = emulate_file(str(src))
+    caught = [(e["number"], e["gap"]) for e in r["events"] if e["kind"] == "caught_error"]
+    assert r["status"] == "completed"
+    assert caught == [(-10006, True), (77, False), (-1728, False), (-1728, False)]
+    assert r["not_emulated"] == {
+        "errors": [{"name": '"Can’t set (name of x)."', "count": 1}],
+        "shell": [{"name": "sqlite3", "count": 2}],
+        "objc": [{"name": "NSScreen mainScreen", "count": 1}],
+        "apps": {"Finder": [{"name": "get id", "count": 1}]},
+    }
+    brief = format_text_for(r)
+    assert "== Not emulated ==" not in brief and [ln[:60] for ln in brief.splitlines() if ln.startswith("warning: ")] == [
+        "warning: not emulated: 1 shell command(s), 1 ObjC method(s), 1 Finder request(s)."[:60],
+        "warning: 1 error(s) may be emulator gaps, not what a real Mac would do"[:60]]
+    text = format_text_for(r, verbose=1)
+    assert "warning: " not in text and "caught error -10006" in text
+    section = text[text.index("== Not emulated =="):text.index("\nstatus:")]
+    assert section.splitlines()[2:] == [
+        "shell:", "  sqlite3  (x2)", "objc:", "  NSScreen mainScreen", "Finder:", "  get id",
+        "errors that may be emulator gaps:", '  "Can’t set (name of x)."']
+    assert main(["emulate", str(src), "--json"]) == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["warnings"] == r["warnings"] and len(r["warnings"]) == 2 and "not_emulated" not in printed
+
+    src.write_text('set x to 1\nset (name of x) to "a"\n')  # nothing catches it
+    r = emulate_file(str(src))
+    assert r["status"] == "error" and [i["name"] for i in r["not_emulated"]["errors"]] == ['"Can’t set (name of x)."']
+    src.write_text('try\n\terror "mine"\nend try\nset y to item 5 of {1, 2}\n')
+    r = emulate_file(str(src))
+    assert r["not_emulated"] == {} and r["warnings"] == [] and "warning" not in format_text_for(r)
+    # a coercion a Mac rejects too, and running a file the script dropped, aren't gaps
+    src.write_text('try\n\tset t to {a:1} as text\nend try\n'
+                   'do shell script "echo echo hi > /tmp/emu_gap_tool; chmod +x /tmp/emu_gap_tool; /tmp/emu_gap_tool"\n')
+    assert emulate_file(str(src))["not_emulated"] == {}
+
+
 def test_finder_renames_a_file_held_as_an_alias(tmp_path):
     """`set name of anAlias to …` in a Finder tell is a rename on the fake
     disk: of a folder with what it holds, of a file, and (as an event only)
@@ -1538,7 +1611,11 @@ if (do shell script "uptime") contains "days" then open location "https://docs.e
     assert "(-v shows the trace; -vv also shows: " in text and "unanswered question(s)" in text
     trace = format_text_for(r, verbose=1)
     assert trace.startswith("status: ") and "== Trace ==" in trace and "do shell script 'hostname'" in trace
-    assert trace.endswith(text[text.index("== Dropped files =="):].replace("-v shows the trace; ", ""))  # the rest is the same
+    assert text[text.index("== Dropped files =="):text.index("\nstatus: ")] in trace  # the files and the IOCs are the same
+    # `uptime` has no model: a warning in the short report, the list with -v
+    assert "\nwarning: not emulated: 1 shell command(s). " in text and "== Not emulated ==" not in text
+    assert "== Not emulated ==" in trace and "\nshell:\n  uptime\n" in trace and "warning: " not in trace
+    assert trace.endswith(text[text.index("(-v shows the trace; "):].replace("-v shows the trace; ", ""))
     assert "  [run]" not in trace
     everything = format_text_for(r, verbose=2)
     for shown in ("== Trace ==", "== Decoded strings ==", "== Unanswered ==", "== Next steps ==", "(origin:", "  [run]"):

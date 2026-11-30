@@ -369,7 +369,7 @@ class Emulator(Operators):
             self.event("stop", reason="expressions or handler calls nested too deeply to emulate")
         except V.ASError as e:
             status = "error"
-            self.event("uncaught_error", message=self.render(e.message), number=e.number)
+            self.event("uncaught_error", message=self.render(e.message), number=e.number, gap=e.gap)
         except Exception as e:  # an emulator bug: keep the trace so far
             status = "emulator_error"
             self.event("emulator_error", error=f"{type(e).__name__}: {e}", traceback=traceback.format_exc(limit=-8))
@@ -555,7 +555,7 @@ class Emulator(Operators):
             return frame.root.globals[key]
         if key in ("parent",):
             return frame.script.parent or ASCR
-        raise V.ASError(f"The variable {name} is not defined.", -2753)
+        raise V.ASError(f"The variable {name} is not defined.", -2753, gap=True)
 
     def assign(self, name: str, value, frame: Frame):
         key = name.lower()
@@ -837,7 +837,7 @@ class Emulator(Operators):
             if isinstance(container, (V.Specifier, V.AppObject)):
                 self._app_set(container, target, value, frame)
                 return
-            raise V.ASError("Can’t set that.", -10006)
+            raise V.ASError("Can’t set that.", -10006, gap=True)
         if isinstance(target, A.BinaryOp) and target.op is B.GET_PROPERTY:
             container = self.eval(target.right, frame)
             left = target.left
@@ -882,7 +882,7 @@ class Emulator(Operators):
                 # `set name of anAlias to …` in a tell block: the application's to do
                 self._app_set(frame.tells[-1], target, value, frame, item=container)
                 return
-            raise V.ASError(f"Can’t set {print_node(target)}.", -10006)
+            raise V.ASError(f"Can’t set {print_node(target)}.", -10006, gap=True)
         if isinstance(target, A.Keyword) and target.value == "txdl":
             self.tid = value
             return
@@ -1012,6 +1012,7 @@ class Emulator(Operators):
             return
         except V.ASError as e:
             error = e
+            self.event("caught_error", message=self.render(e.message), number=to_json(e.number), gap=e.gap)
         finally:
             self.try_depth -= 1
         if s.on_error_var:
@@ -1324,7 +1325,7 @@ class Emulator(Operators):
                 return c.name
             if code == "pare":
                 return c.parent or ASCR
-        raise V.ASError(f"Can’t get {term_name(code)} of {self.render(c)}.", -1728)
+        raise V.ASError(f"Can’t get {term_name(code)} of {self.render(c)}.", -1728, gap=not isinstance(c, V.Record))
 
     def user_prop(self, c, name: str, frame: Frame):
         if V.is_unknown(c):
@@ -1342,7 +1343,7 @@ class Emulator(Operators):
             handler, owner = c.find_handler(name.lower())
             if handler is not None:
                 return V.HandlerValue(handler, owner)
-        raise V.ASError(f"Can’t get {name} of {self.render(c)}.", -1728)
+        raise V.ASError(f"Can’t get {name} of {self.render(c)}.", -1728, gap=not isinstance(c, V.Record))
 
     def _record_key(self, rec: V.Record, key: str) -> str:
         if key in rec.fields:
@@ -1643,7 +1644,7 @@ class Emulator(Operators):
             return len(d)
         if isinstance(d, V.Record):
             return len(d.fields)
-        raise V.ASError(f"Can’t count {self.render(d)}.", -1728)
+        raise V.ASError(f"Can’t count {self.render(d)}.", -1728, gap=True)
 
     def cmd_coregetd(self, d, p, frame):
         return self.resolve(d)

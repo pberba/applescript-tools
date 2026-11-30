@@ -30,7 +30,10 @@ class App:
         name = self._commands.get(code)
         if name is not None:
             return getattr(self, name)(d, params, seq)
-        return self.default_reply(code, seq, src)
+        reply = self.default_reply(code, seq, src)
+        if V.is_unknown(reply):  # the script gets an unknown value back
+            self.emu.update_event(seq, unmodelled=True)
+        return reply
 
     def default_reply(self, code: str, seq: int, src: str):
         if code in _NO_RESULT:

@@ -19,7 +19,7 @@ from applescript_tools.emulator.analysis.explore import explore
 from applescript_tools.loading import DEFAULT_ZIP_PASSWORD, read_zip
 from applescript_tools.emulator.mac.vfs import VFile
 from applescript_tools.emulator.core.interpreter import Emulator
-from applescript_tools.emulator.analysis.report import format_text, next_steps, report_json
+from applescript_tools.emulator.analysis.report import format_text, next_steps, not_emulated, report_json, warnings
 
 
 def load_script_ast(path: str):
@@ -135,6 +135,8 @@ def emulate_file(path: str, answers=None, **options) -> dict:
         return emu
 
     report = explore(run, max_runs=max_runs, log=runs) if brute_force else run().report()
+    report["not_emulated"] = not_emulated(report)
+    report["warnings"] = warnings(report)
     report["next_steps"] = next_steps(report, {
         "brute_force": brute_force, "assume_files": options.get("assume_files"),
         "keep_going": options.get("keep_going"), "interactive": answers.interactive})
@@ -199,7 +201,7 @@ def main(argv=None, prog="applescript_emulate"):
                    help="defang URLs, domains and IPs in the text: in the IOCs and dropped files (default), everywhere, "
                    "or nowhere. JSON keeps raw values; the whole report (-vv, -o) adds iocs_defanged")
     g.add_argument("-v", "--verbose", action="count", default=0,
-                   help="-v: the trace too. -vv: also the decoded strings, the unanswered questions, the next "
+                   help="-v: the trace and what isn't emulated too. -vv: also the decoded strings, the unanswered questions, the next "
                    "steps and every IOC's origin; every trace event, with the calling handler")
 
     g = ap.add_argument_group("advanced")

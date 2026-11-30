@@ -195,7 +195,7 @@ class Operators:
                 return [x for x in c if isinstance(x, wanted) and not (isinstance(x, bool) and bool not in wanted)]
         if isinstance(c, V.Record) and cls == "cobj":
             return list(c.fields.values())
-        raise V.ASError(f"Can’t get every {term_name(cls)} of {self.render(c)}.", -1728)
+        raise V.ASError(f"Can’t get every {term_name(cls)} of {self.render(c)}.", -1728, gap=True)
 
     def text_items(self, s: str):
         delims = self.tid if isinstance(self.tid, list) else [self.tid]
@@ -225,7 +225,7 @@ class Operators:
             if isinstance(n, float) and math.isfinite(n):
                 n = _index_number(n)
             if not isinstance(n, int):
-                raise V.ASError(f"Can’t get {term_name(cls)} {self.render(key)}.", -1728)
+                raise V.ASError(f"Can’t get {term_name(cls)} {self.render(key)}.", -1728, gap=True)
             key = n
         items = self.elements(c, cls)
         return items[self._index(key, len(items))]

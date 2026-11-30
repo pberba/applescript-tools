@@ -220,7 +220,7 @@ calls `osacompile` itself.
 | exploration | `--brute-force`, `--assume-files`, `-k` | see [Exploration options](#exploration-options) |
 | output | `--json`, `-o FILE`, `--dump-dir DIR` | the JSON report on stdout (as much of it as `-v` asks for) or whole in a file; dropped files and nested scripts in a folder |
 | | `--defang iocs\|all\|none` | defang URLs, domains and IPs (`hxxps://x[.]example`) in the IOC section and in what the dropped files hold (default), everywhere (for pasting into tickets), or nowhere. JSON keeps raw values; the whole report (`-vv`, `-o`, `--dump-dir`) adds `iocs_defanged` |
-| | `-v`, `-vv` | `-v`: the trace too. `-vv`: also the decoded strings, the unanswered questions, the next steps and every IOC's origin; every trace event, with the calling handler. The same for `--json`: `events` with `-v`, every key with `-vv` |
+| | `-v`, `-vv` | `-v`: the trace and the list of [what isn't emulated](#what-isnt-emulated) too. `-vv`: also the decoded strings, the unanswered questions, the next steps and every IOC's origin; every trace event, with the calling handler. The same for `--json`: `not_emulated` and `events` with `-v`, every key with `-vv` |
 | advanced | `--entry HANDLER` | start from a user handler, or `open`, `idle`, `quit` |
 | | `--no-defaults` | don't answer recon commands and IP lookups from the fake Mac: make them questions |
 | | `--max-steps N` | statement budget (default 200000), so endless loops stop |
@@ -230,8 +230,8 @@ The exit status is 0 when the script completed, 1 otherwise.
 
 ## JSON report
 
-`--json` prints `status`, `steps`, `dropped_files` (without their content)
-and `iocs`. `-v` adds `events`, and `-vv` prints the whole report, which is
+`--json` prints `status`, `steps`, `warnings`, `dropped_files` (without
+their content) and `iocs`. `-v` adds `not_emulated` and `events`, and `-vv` prints the whole report, which is
 also what `-o FILE` and `--dump-dir` write. `emulate_file()` returns the
 same report before it is made JSON-safe: dropped files hold `data` (bytes)
 and there is no `iocs_defanged`; `report_json(report)` converts it.
@@ -240,6 +240,8 @@ and there is no `iocs_defanged`; `report_json(report)` converts it.
 | --- | --- |
 | `status` | `completed`, `error` (an AppleScript error nothing caught), `stopped: …` (a step or recursion limit, or you stopped it) or `emulator_error` |
 | `steps` | statements executed |
+| `warnings` | a line or two saying that something the script used isn't emulated (the `warning:` lines of the short text report). Empty when there is nothing |
+| `not_emulated` | what that is: `shell`, `objc`, `apps` and `errors`, each a list of `{name, count}` (`apps` is keyed by application). See [What isn't emulated](#what-isnt-emulated) |
 | `result` | what the script returned |
 | `home` | the fake home folder, which `~` stands for in the IOCs |
 | `events` | the trace. Each event has `seq`, `kind`, the handler stack and the statement (`source`) that caused it. Shell events add `decoded` (scripts fed to sh/bash/zsh) and `expanded` (each command after expansion); network events add `method`, `headers`, `data`, `form`, `user_agent` |
@@ -259,8 +261,34 @@ Event kinds include `shell`, `network`, `dialog`, `apple_event`,
 `keystroke`, `file_read`, `file_write`, `file_copy`, `file_check`,
 `list_folder`, `execute`, `objc_call`, `perform_selector`, `run_script`,
 `event_handler`, `assumption`, `forced_branch`, `loop_cut`,
-`uncaught_error` and `model_error` (an emulator bug inside a model, treated
-as unknown).
+`caught_error`, `uncaught_error` and `model_error` (an emulator bug inside a
+model, treated as unknown).
+
+### What isn't emulated
+
+A report can look complete when the script took a path only because the
+emulator had no model for something. So when the script used any of the
+things below, the short report ends with a `warning:` line that counts them
+(`warnings` in the JSON), and `-v` lists them in a `== Not emulated ==`
+section (`not_emulated` in the JSON):
+
+| Group | What it lists |
+| --- | --- |
+| `shell` | programs and shell syntax the mini shell doesn't model. Not downloads, files the script dropped and ran, or commands left unanswered only because their input was unknown |
+| `objc` | AppleScriptObjC methods with no rule, as `Class method`. Not calls on an object that was already unknown |
+| an application's name | commands and properties of it that nothing answered |
+| errors that may be emulator gaps | errors the emulator raises when it has no rule for what the script did: setting or getting a property of a value it doesn't model, counting one, a variable it doesn't know |
+
+Their results are unknown, so the script may do more on a real Mac than the
+report shows. An answers file can supply the shell and application replies.
+
+The errors matter most when the script's own `try` catches them, because the
+script then silently takes its error path. Every error a `try` catches is a
+`caught_error` event (`-v` shows it) with its message and number; the ones
+listed here have `gap: true` and print as `(may be an emulator gap)`. It is a
+hint, not proof: a script can also rely on such an error. An error a Mac
+raises too (`error "…"` in the script, an item out of range, a record
+without that field, a coercion AppleScript doesn't have) is not listed. Please report the ones that are gaps.
 
 ## Library use
 

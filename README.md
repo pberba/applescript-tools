@@ -43,9 +43,11 @@ osatool emulate ~/Downloads/<sha256>.zip   # a VirusTotal/MalwareBazaar zip (pas
 ```
 
 The report is the files the script drops and its IOCs: every shell command,
-URLs, domains, files written and read, apps. `-v` adds the trace of what it
-did, in order, and `-vv` the decoded strings, the questions nothing
-answered and the next steps for this sample. Typically:
+URLs, domains, files written and read, apps. A `warning:` line says when the
+script used something the emulator has no model for. `-v` adds the trace of
+what it did, in order, and the list of what isn't emulated, and `-vv` the
+decoded strings, the questions nothing answered and the next steps for this
+sample. Typically:
 
 ```shell
 osatool emulate sample.zip -v                             # with the trace

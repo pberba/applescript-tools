@@ -30,7 +30,7 @@ _IOC_KEYS = ("urls", "domains", "ips", "files_written", "files_executed", "shell
 # reported from every explored path
 _UNION_KEYS = ("urls", "domains", "ips", "shell_commands", "shell_commands_partial", "files_written", "files_read",
                "files_executed", "paths_probed", "apps")
-_NOISE = {"assumption", "forced_branch", "error_raised", "note", "use", "error_skipped", "stop", "model_error"}
+_NOISE = {"assumption", "forced_branch", "error_raised", "note", "use", "error_skipped", "stop", "model_error", "caught_error"}
 
 
 def score(report: dict) -> tuple:

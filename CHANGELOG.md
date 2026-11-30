@@ -60,8 +60,11 @@
 
   The report is the files the script drops (with a sha256 and a type, also
   the ones it deletes afterwards) and its IOCs: every shell command, URLs,
-  domains, IPs, files written, read, executed and probed, apps. `-v` adds
-  the trace, and `-vv` the decoded strings, the unanswered questions, next
+  domains, IPs, files written, read, executed and probed, apps. A warning
+  says when the script used something the emulator has no model for (shell
+  programs, ObjC methods, app requests, errors that may be emulator gaps).
+  `-v` adds the trace and the list of what isn't emulated, and `-vv` the
+  decoded strings, the unanswered questions, next
   steps for the sample and where each IOC came from (the script, or the
   emulator's own values). `--json` prints the same levels as JSON, and
   `-o FILE` the whole report. IOCs are defanged in the text (`--defang`).
