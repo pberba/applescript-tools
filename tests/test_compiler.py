@@ -130,6 +130,8 @@ def test_forms_the_compiler_stores_differently_than_written(tmp_path):
     # a reference to a variable is stored as one to `my x`
     assert "a reference to (my L)" in parse("set L to {1, 2}\nset N to a reference to L").to_source()
     assert "(my " not in parse("set N to a reference to item 1 of L").to_source()
+    # `me` is the node the decompiler gives for it, which is the one the emulator knows
+    assert parse("set p to path to me").handlers[-1].body[0].value.arguments == [A.VariableRef("my")]
     # `as alias` is the class, though Standard Additions has a property `alias`
     script = parse('tell application "Finder"\n\tset d to desktop as alias\nend tell')
     assert script.handlers[-1].body[0].body[0].value.right == A.Keyword("alis")

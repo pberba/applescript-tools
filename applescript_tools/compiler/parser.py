@@ -986,7 +986,7 @@ class Parser:
             return IT()
         if w == "me":
             self.next()
-            return VariableRef(name="my" if self.p >= 2 and self.t[self.p - 2].is_word("tell") else "me")
+            return VariableRef(name="my")  # as the decompiler names PushMe
         if w == "its":
             self.next()
             e = self.primary()
