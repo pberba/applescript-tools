@@ -25,6 +25,10 @@ pytestmark = [
 
 CASES = {
     # ---- text -------------------------------------------------------------
+    "text_classes_are_one": '''
+set v to "abc"
+return {class of v is string, class of v is not string, string is text, Unicode text is text, ¬
+	class of v is in {string}, class of 1 is string, class of 1 is integer, class of 1 is number}''',
     "tid_split_join": '''
 set AppleScript's text item delimiters to ","
 set a to text items of "a,b,,c"
@@ -264,6 +268,36 @@ on error m number n
     set f to n
 end try
 return {a, b, c, d, e, f}''',
+    "real_whole_number_indexes": '''
+set n to 52 / 2
+set s to "abcdefghijklmnopqrstuvwxyz"
+return {n, character (n - 5) of s, item 2.0 of {"x", "y"}, text 2.0 thru 3.0 of "abcd", characters 1.0 thru 2.0 of s, word 1.0 of "hi there"}''',
+    "real_fraction_index": '''
+return {character 2.5 of "abcd", character 2.7 of "abcd", character 1.5 of "abcd", item 3.5 of {1, 2, 3, 4}, character -1.5 of "abcd"}''',
+    "script_object_globals": '''
+script mainScript
+    global early, late
+    set early to "e"
+    on h()
+        return early & late
+    end h
+    set late to "l"
+    return h()
+end script
+return run mainScript''',
+    "script_object_global_declared_after_handler": '''
+script mainScript
+    on h()
+        return late
+    end h
+    global late
+    set late to "l"
+    return h()
+end script
+return run mainScript''',
+    "items_of_text": '''
+set s to "abc"
+return {items of s, every item of s, item 2 of s, count of items of s, items 2 thru 3 of s, items of ""}''',
     "uncaught_error": '''
 set a to 1
 error "stop" number 777''',
@@ -300,6 +334,10 @@ end run''', ["a", "b"]),
 on run argv
     return argv
 end run''', []),
+    "run_one_parameter_in_braces": ('''
+on run {x}
+    return x
+end run''', ["first", "second"]),
     "run_two_parameters": ('''
 on run {x, y}
     return x & "-" & y

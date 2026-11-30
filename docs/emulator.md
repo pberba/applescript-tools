@@ -1,6 +1,6 @@
 # Emulator
 
-`applescript_emulate` triages AppleScript malware without a Mac VM. It reads
+`osatool emulate` triages AppleScript malware without a Mac VM. It reads
 a sample (compiled, run-only, source text, or a VirusTotal zip), walks its
 AST, and reports what it would do: the commands it runs, what it downloads
 and uploads, the files it reads and drops, and the IOCs.
@@ -21,26 +21,36 @@ How each part of the Mac is modelled is in
 ## Quick start
 
 ```shell
-applescript_emulate ~/Downloads/<sha256>.zip     # a VirusTotal/MalwareBazaar zip, password "infected"
-applescript_emulate sample.scpt                  # compiled or run-only
-applescript_emulate sample.applescript           # source text
+osatool emulate ~/Downloads/<sha256>.zip     # a VirusTotal/MalwareBazaar zip, password "infected"
+osatool emulate sample.scpt                  # compiled or run-only
+osatool emulate sample.applescript           # source text
 ```
 
-The text report has the trace first and the summary last, so the summary is
-what's on the terminal when it finishes:
+The IOCs come last, so they are what's on the terminal when it finishes
+(with `-vv`, only the unanswered questions and the next steps follow). By
+default the text report has two sections:
 
 | Section | What |
 | --- | --- |
-| Trace | every event in order: shell commands (with what they decoded to), downloads, file reads and writes, Apple events, ObjC calls, assumptions |
-| Decoded strings | text the script computed, i.e. its deobfuscated strings |
-| Dropped files | files it created, with sha256, type and a peek at the content |
-| Brute force | with `--brute-force`: the runs, and IOCs only other paths reached |
-| IOCs | URLs, domains, IPs, files written, read, executed and probed, apps, each with where it came from |
-| Unanswered | questions nothing answered: commands, URLs, files, conditions |
-| Next steps | the options that would get this sample further |
+| Dropped files | files it created, with sha256, type and a peek at the content. A file it deleted afterwards (a stage it ran and cleaned up) is listed too, marked as deleted |
+| IOCs | every distinct shell command (the ones with a part the emulator doesn't know, shown as `«…»`, in a list of their own), then URLs, domains, IPs, files written, read, executed and probed, apps. With `--brute-force`, those of every explored path |
 
-The **origin** after each IOC tells what the script itself produced from
-what the emulator supplied:
+`-v` puts the trace before them, and `-vv` adds the rest (the last line of
+the report says how much there is):
+
+| Section | With | What |
+| --- | --- | --- |
+| Trace | `-v` | every event in order: shell commands (with what they decoded to), downloads, file reads and writes, Apple events, ObjC calls, assumptions. With `--brute-force`, the trace of the run that got furthest. `-vv` shows every event, with the handler it happened in |
+| Decoded strings | `-vv` | text the script computed, i.e. its deobfuscated strings |
+| Unanswered | `-vv` | questions nothing answered: commands, URLs, files, conditions |
+| Next steps | `-vv` | the options that would get this sample further |
+
+Control characters in a script's own text (an obfuscated string, an escape
+sequence) are printed as escapes (`\x84`, `\x1b`), so they can't move the
+cursor or hide text on your terminal.
+
+The **origin** after an IOC tells what the script itself produced from
+what the emulator supplied. `script` and `forced` are only shown with `-vv`:
 
 | Origin | Meaning |
 | --- | --- |
@@ -55,41 +65,44 @@ Paths are shown in a generic form: `~` for the fake home folder,
 `{random}` for invented values. See
 [Reading the IOCs](emulation-model.md#reading-the-iocs).
 
-`--json` prints the whole report as JSON (`-o FILE` writes it alongside the
-text), and `--dump-dir DIR` saves the dropped files and nested scripts.
+`--json` prints the report as JSON, at the same levels: the status, the
+dropped files and the IOCs, then the trace with `-v` and everything with
+`-vv` (see [JSON report](#json-report)). `-o FILE` writes the whole report
+to a file whatever the level, and `--dump-dir DIR` saves it with the
+dropped files and nested scripts.
 
 ## Getting further
 
 A plain run is faithful: every IOC it shows is one the script reaches on a
-stock Mac. When a sample stops early, the *Next steps* section says why and
+stock Mac. When a sample stops early, the *Next steps* section (`-vv`) says why and
 what to try.
 
 ### Exploration options
 
 | Option | Use when | Cost |
 | --- | --- | --- |
-| `--brute-force` | conditions were unknown, or an anti-VM, geo or sandbox check ended the script | runs up to 40 times (seconds); IOCs only seen this way are `forced` |
+| [`--brute-force`](brute-force.md) | conditions were unknown, or an anti-VM, geo or sandbox check ended the script | runs up to 40 times (seconds); IOCs only seen this way are `forced` |
 | `--assume-files` | the script looks for files and folders the fake disk doesn't have (a stealer's target list) | those paths exist with unknown content; IOCs through them are `assumed` |
 | `-k` | it stopped at an error nothing caught | goes on past it, though the real script would stop |
 
 They combine: `--brute-force --assume-files -k` gets the most out of a
 stealer, with every IOC tagged by how it was reached.
 
-**How brute force searches.** It runs normally, then tries flipping each
-`if` the best run evaluated, one at a time, keeps the deepest run (the most
-distinct IOCs, then events, then steps), and repeats from it until no single
-flip helps or `--max-runs` (default 40) is spent. A decision is keyed by
-its condition's text and how many times it was reached, so loops and nested
-scripts work. Every run starts from the same answers and a fresh disk. The
-report is the deepest run, with its flipped branches as `forced_branch`
-events, plus the IOCs every other run found.
+**How brute force searches.** It runs normally, then runs again with one
+`if` at a time taken the other way, keeps the run that shows the most
+(distinct IOCs, then events), and repeats from it until no flip helps or
+`--max-runs` (default 40) is spent. Flips that can't reach anything new are
+not tried. The report is the deepest run, with its flipped branches as
+`forced_branch` events, plus the IOCs every other run found.
+[brute-force.md](brute-force.md) explains the search and how to read its
+results.
 
 ### Answering the questions
 
 ```shell
-applescript_emulate sample.zip --answers answers.toml --update-answers
+osatool emulate sample.zip --answers answers.toml --update-answers
 # replace the "?" values you know: a command's output, a download's body, a file's text
-applescript_emulate sample.zip --answers answers.toml --update-answers   # again
+osatool emulate sample.zip --answers answers.toml --update-answers   # again
 ```
 
 `--update-answers` adds the questions nothing answered to the answers file
@@ -101,9 +114,9 @@ files on its disk). See [answers-file.md](answers-file.md).
 ### Answering interactively
 
 ```shell
-applescript_emulate sample.zip -i                     # shell commands, downloads, unknown ifs
-applescript_emulate sample.zip --ask all              # also dialogs and app properties
-applescript_emulate sample.zip --ask all-conditionals # every if, also the ones it can evaluate
+osatool emulate sample.zip -i                     # shell commands, downloads, unknown ifs
+osatool emulate sample.zip --ask all              # also dialogs and app properties
+osatool emulate sample.zip --ask all-conditionals # every if, also the ones it can evaluate
 ```
 
 `-i` stops at each question nothing else answers, after printing the trace
@@ -147,7 +160,7 @@ you type is saved in that file, so the next run replays it.
 - **Scripts with no run handler** (folder actions, droplets, AppleScript
   Studio apps): each event handler is emulated in turn, with unknown
   parameters. `--entry` starts from one handler instead.
-- **JXA** is not emulated; `applescript_decompile` prints its source.
+- **JXA** is not emulated; `osatool decompile` prints its source.
 
 ### Zips
 
@@ -162,7 +175,7 @@ sample never touches the disk.
   find them.
 - `--zip-password` sets another password. AES-encrypted zips
   (MalwareBazaar's) need `pyzipper`: `uv run --with pyzipper
-  applescript_emulate sample.zip`, or the `zip` extra.
+  osatool emulate sample.zip`, or the `zip` extra.
 
 ### Exact compilation with osacompile
 
@@ -174,7 +187,7 @@ source with `osacompile` yourself and emulate the compiled script:
 
 ```shell
 osacompile -o /tmp/sample.scpt sample.applescript
-applescript_emulate /tmp/sample.scpt
+osatool emulate /tmp/sample.scpt
 ```
 
 For a nested script, take its source from the report (`nested_scripts`, or
@@ -205,9 +218,9 @@ calls `osacompile` itself.
 | | `--ask KINDS` | what `-i` asks about; implies `-i` |
 | | `--print-defaults` | print the fake Mac (`default_mac.toml`) and exit |
 | exploration | `--brute-force`, `--assume-files`, `-k` | see [Exploration options](#exploration-options) |
-| output | `--json`, `-o FILE`, `--dump-dir DIR` | the JSON report, on stdout or in a file; dropped files and nested scripts in a folder |
-| | `--defang iocs\|all\|none` | defang URLs, domains and IPs (`hxxps://x[.]example`) in the IOC section (default), everywhere (for pasting into tickets), or nowhere. JSON keeps raw values and adds `iocs_defanged` |
-| | `-v` | every trace event, with the calling handler |
+| output | `--json`, `-o FILE`, `--dump-dir DIR` | the JSON report on stdout (as much of it as `-v` asks for) or whole in a file; dropped files and nested scripts in a folder |
+| | `--defang iocs\|all\|none` | defang URLs, domains and IPs (`hxxps://x[.]example`) in the IOC section and in what the dropped files hold (default), everywhere (for pasting into tickets), or nowhere. JSON keeps raw values; the whole report (`-vv`, `-o`, `--dump-dir`) adds `iocs_defanged` |
+| | `-v`, `-vv` | `-v`: the trace too. `-vv`: also the decoded strings, the unanswered questions, the next steps and every IOC's origin; every trace event, with the calling handler. The same for `--json`: `events` with `-v`, every key with `-vv` |
 | advanced | `--entry HANDLER` | start from a user handler, or `open`, `idle`, `quit` |
 | | `--no-defaults` | don't answer recon commands and IP lookups from the fake Mac: make them questions |
 | | `--max-steps N` | statement budget (default 200000), so endless loops stop |
@@ -217,31 +230,42 @@ The exit status is 0 when the script completed, 1 otherwise.
 
 ## JSON report
 
+`--json` prints `status`, `steps`, `dropped_files` (without their content)
+and `iocs`. `-v` adds `events`, and `-vv` prints the whole report, which is
+also what `-o FILE` and `--dump-dir` write. `emulate_file()` returns the
+same report before it is made JSON-safe: dropped files hold `data` (bytes)
+and there is no `iocs_defanged`; `report_json(report)` converts it.
+
 | Key | Contents |
 | --- | --- |
 | `status` | `completed`, `error` (an AppleScript error nothing caught), `stopped: …` (a step or recursion limit, or you stopped it) or `emulator_error` |
+| `steps` | statements executed |
+| `result` | what the script returned |
+| `home` | the fake home folder, which `~` stands for in the IOCs |
 | `events` | the trace. Each event has `seq`, `kind`, the handler stack and the statement (`source`) that caused it. Shell events add `decoded` (scripts fed to sh/bash/zsh) and `expanded` (each command after expansion); network events add `method`, `headers`, `data`, `form`, `user_agent` |
-| `iocs` | `urls`, `domains`, `ips`, `shell_commands`, `apps`, `files_written`, `files_read` (also copy sources and attempted reads of missing files), `files_executed`, `paths_probed` (folders listed and paths checked), `dropped_sha256`. Raw values |
+| `iocs` | `urls`, `domains`, `ips`, `shell_commands`, `shell_commands_partial` (commands with a part the emulator doesn't know, `«…»`), `apps`, `files_written`, `files_read` (also copy sources and attempted reads of missing files), `files_executed`, `paths_probed` (folders listed and paths checked), `dropped_sha256`. Raw values |
 | `iocs_defanged` | the URLs, domains and IPs, defanged |
 | `ioc_provenance` | for each IOC: its generic form and where it came from |
 | `next_steps` | the hints at the end of the text report |
-| `brute_force` | with `--brute-force`: the runs, the flips of the deepest one, and IOCs and questions of every explored path |
-| `dropped_files` | files the script created or changed, with content, `sha256` and a type from the magic bytes |
+| `dropped_files` | files the script created or changed, with `size`, `sha256`, a `type` from the magic bytes, the `events` that wrote it and its content as `text` (`hex` when it isn't UTF-8; `content.unknown` when the emulator doesn't know it); `deleted` is true for one the script deleted afterwards (its content is what it held then) |
 | `decoded_strings` | text the script computed, not literals |
 | `nested_scripts` | the source of scripts reached through `run script`, `load script` and `osascript` |
 | `unanswered` | questions nothing answered (what `--update-answers` adds to the answers file) |
 | `variables` | final values of the run handler's variables, globals and properties |
+| `apps` | the applications the script talked to |
+| `answered_interactively` | the replies typed with `-i` |
 
 Event kinds include `shell`, `network`, `dialog`, `apple_event`,
 `keystroke`, `file_read`, `file_write`, `file_copy`, `file_check`,
 `list_folder`, `execute`, `objc_call`, `perform_selector`, `run_script`,
-`event_handler`, `assumption`, `forced_branch`, `loop_cut` and
-`uncaught_error`.
+`event_handler`, `assumption`, `forced_branch`, `loop_cut`,
+`uncaught_error` and `model_error` (an emulator bug inside a model, treated
+as unknown).
 
 ## Library use
 
 ```python
-from applescript_decompiler.emulator import Emulator, emulate_file, load_answers
+from applescript_tools.emulator import Emulator, emulate_file, load_answers
 
 report = emulate_file("sample.zip", answers=load_answers("answers.toml"), brute_force=True)
 for event in report["events"]:
@@ -253,7 +277,7 @@ arguments (`assume_files`, `keep_going`, `max_steps`, …).
 `Emulator(...).run(script_ast)` emulates a `Script` from `decompile_script()`
 or the offline compiler, and `emu.report()` builds the report. Values the
 emulator couldn't compute are `values.Unknown` placeholders
-(`applescript_decompiler.emulator.core.values`); text containing one is a
+(`applescript_tools.emulator.core.values`); text containing one is a
 `values.SymText`, and an app object it couldn't `get` is a
 `values.Specifier`. `values.is_unknown` is true for all three. How the code
 is laid out, and how to add a model, is in

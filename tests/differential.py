@@ -19,9 +19,9 @@ import re
 import subprocess
 from pathlib import Path
 
-from applescript_decompiler.emulator import Emulator
-from applescript_decompiler.emulator.core import values as V
-from applescript_decompiler.emulator.core.render import is_term_code, term_name
+from applescript_tools.emulator import Emulator
+from applescript_tools.emulator.core import values as V
+from applescript_tools.emulator.core.render import is_term_code, term_name
 
 # Anything that could reach outside the AppleScript process.
 _FORBIDDEN = re.compile(
@@ -49,8 +49,8 @@ def run_real(scpt: Path, argv=()) -> tuple:
 
 
 def run_emulated(scpt: Path, argv=None) -> tuple:
-    from jinmo_applescript_disassembler.engine.fasparser import Loader
-    from applescript_decompiler.decompiler import decompile_script
+    from applescript_tools.disassembler.engine.fasparser import Loader
+    from applescript_tools.decompiler import decompile_script
 
     with contextlib.redirect_stderr(io.StringIO()):
         script = decompile_script(Loader().load(str(scpt))[-1], [])

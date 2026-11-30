@@ -11,13 +11,13 @@ import re
 import subprocess
 import tempfile
 
-from jinmo_applescript_disassembler.engine.fasparser import Loader
+from applescript_tools.disassembler.engine.fasparser import Loader
 
-from applescript_decompiler.ast import (
+from applescript_tools.ast import (
     EmptyStatement, Handler, PropertyDecl, ScriptBlock, UseStatement, VariableDeclaration,
 )
-from applescript_decompiler.compiler import parse
-from applescript_decompiler.decompiler import decompile_script
+from applescript_tools.compiler import parse
+from applescript_tools.decompiler import decompile_script
 
 _DROP = {"else_pos", "end_if_pos", "end_repeat_pos", "end_try_pos", "right_end_pos", "is_done"}
 _EVENT_NAMES = (("oapp", "run"), ("odoc", "open"), ("rapp", "reopen"), ("quit", "quit"), ("idle", "idle"))
@@ -74,9 +74,6 @@ def units(script, prefix=""):
             out.update(units(item.script, f"{prefix}{item.name}."))
         elif isinstance(item, PropertyDecl):
             out[f"{prefix}property {item.name}"] = norm(item)
-        elif isinstance(item, VariableDeclaration):
-            for n in item.names:
-                out[f"{prefix}global {n}"] = ("global", n)
         elif isinstance(item, UseStatement):
             out[f"{prefix}use {item.text}"] = norm(item)
     return out

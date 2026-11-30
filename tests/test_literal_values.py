@@ -4,10 +4,10 @@ Office apps define enumerators whose code isn't text, and old Script Editor
 files store styled text; neither can be compiled without those apps.
 """
 
-import jinmo_applescript_disassembler.engine.runtimeobjects as rto
-from jinmo_applescript_disassembler.engine.util import opcodes
+import applescript_tools.disassembler.engine.runtimeobjects as rto
+from applescript_tools.disassembler.engine.util import opcodes
 
-from applescript_decompiler.decompiler import decompile_script
+from applescript_tools.decompiler import decompile_script
 
 
 def returns(literal):

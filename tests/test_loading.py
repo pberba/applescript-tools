@@ -1,4 +1,4 @@
-"""applescript_decompiler.loading, shared by the decompiler and the emulator:
+"""applescript_tools.loading, shared by the decompiler and the emulator:
 scripts from memory and from encrypted sample zips. Uses checked-in builds
 only (no osacompile), and never runs a script."""
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from applescript_decompiler import loading
+from applescript_tools import loading
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "demo" / "demo_runonly.scpt"
@@ -33,7 +33,7 @@ def _zip(tmp_path, password, *members):
 
 def _decompile(*argv):
     """stdout of applescript_decompile."""
-    from applescript_decompiler.decompiler import cli
+    from applescript_tools.decompiler import cli
 
     out, saved = io.StringIO(), sys.argv
     sys.argv = ["applescript_decompile", *map(str, argv)]
@@ -46,8 +46,8 @@ def _decompile(*argv):
 
 
 def test_bytes_load_like_files():
-    from jinmo_applescript_disassembler.engine.fasparser import Loader
-    from applescript_decompiler.decompiler import decompile_script
+    from applescript_tools.disassembler.engine.fasparser import Loader
+    from applescript_tools.decompiler import decompile_script
 
     with contextlib.redirect_stderr(io.StringIO()):
         from_file = decompile_script(Loader().load(str(DEMO))[-1], []).to_source()

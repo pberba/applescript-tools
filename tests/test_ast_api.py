@@ -2,7 +2,7 @@
 (e.g. https://github.com/pberba/AEMonitor builds CommandCall/BinaryOp/...
 nodes directly and calls `.to_source()`). Keep that usage working."""
 
-from applescript_decompiler.ast import (
+from applescript_tools.ast import (
     BinaryOp,
     BinaryOpKind,
     CommandCall,

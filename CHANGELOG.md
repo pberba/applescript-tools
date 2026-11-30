@@ -1,48 +1,95 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 (unreleased)
+
+### Changed
+
+- **Renamed to applescript-tools, with one command, `osatool`:**
+  `osatool decompile`, `osatool disassemble` and `osatool emulate`. The
+  Python package is `applescript_tools`, and the vendored disassembler is
+  part of it (`applescript_tools.disassembler`), so it installs with one
+  `pip install`. The old names keep working: the commands
+  `applescript_decompile`, `applescript_disassemble`, `applescript_emulate`,
+  and the imports `applescript_decompiler.*`, which are the same modules as
+  `applescript_tools.*`. `jinmo_applescript_disassembler` is no longer a
+  package of its own: import `applescript_tools.disassembler`.
+- **Term names come from AppleScript's own terminology and the bundled
+  dictionaries**, not from a copy of Apple's published table of codes
+  (`utils.DATA`, which is gone). Where the current dictionaries use another
+  name than that table did, the decompiler now prints theirs: `MSDOS
+  format`, `Packet written UDF format`, `toolbar`, `small icon` and `large
+  icon`, `resizable`, `type class`, `ftp URL`; and AppleScript's `small
+  integer` and `real` for `short` and `double`. All of it is data in
+  `applescript_tools/data/`; `term_overrides.json` there names a code
+  differently. See `docs/scripting-dictionaries.md`.
+
+### Fixed
+
+- **A `try` body ending with an `if`** decompiled with `on error` before the
+  `if`, moving the `if` (and an `if … else`'s last statement) into the error
+  handler. Recompiling gave different bytecode (fixture x37).
+- **`on run {x}`** decompiled as `on run x`, which gives `x` the whole
+  argument list instead of its first item (fixture x38).
+- **Classes and properties of applications** other than Finder and System
+  Events printed as raw codes that don't compile (`ttty of aTab`, `every
+  acct`). Every bundled dictionary now names them (`tty of aTab` in
+  Terminal, `every account` in Mail), and so does a dictionary you add
+  with `APPLESCRIPT_DECOMPILER_SDEF_DIR`. `open for access file x` printed
+  as `file URL (obsolete) x` (fixture x39).
+
+### Deprecated
+
+- **Analyzers** (`--analyzer`, `to_source(analyzer=…)`): they still work,
+  and `--analyzer` now says to use `osatool emulate` instead, which runs a
+  script's own decoders. The analyzers doc page is replaced by a note in
+  `docs/decompiler.md`.
 
 ### Added
 
-- **Emulator** (`applescript_emulate`, `applescript_decompiler.emulator`).
-  It walks the decompiled AST and reports what a script would do, without
-  running anything. Shell commands, dialogs, Apple events, file I/O and
-  nested `run script`/`osascript -e` stages are answered from an answers
-  file, built-ins or a default Mac profile, and logged as a trace with IOCs,
-  dropped files and decoded strings. `--update-answers` adds whatever went
+- **Emulator** (`osatool emulate`, `applescript_tools.emulator`). It walks
+  the decompiled AST and reports what a script would do, without running
+  anything. Shell commands, dialogs, Apple events, file I/O and nested
+  `run script`/`osascript -e` stages are answered from an answers file,
+  built-ins or a default Mac profile. `--update-answers` adds whatever went
   unanswered to the answers file, with the value `"?"` to fill in. It
   models Finder, System Events keystrokes and paste, Terminal `do script`,
-  and common AppleScriptObjC classes (NSTask,
-  NSURL, NSData, NSFileManager, NSWorkspace, NSAppleScript). It reads
-  samples straight from password-protected zips (VirusTotal,
-  MalwareBazaar). Its semantics are checked against `osascript` by an
-  opt-in differential test.
+  and common AppleScriptObjC classes (NSTask, NSURL, NSData, NSFileManager,
+  NSWorkspace, NSAppleScript). It reads samples straight from
+  password-protected zips (VirusTotal, MalwareBazaar). Its semantics are
+  checked against `osascript` by an opt-in differential test.
+
+  The report is the files the script drops (with a sha256 and a type, also
+  the ones it deletes afterwards) and its IOCs: every shell command, URLs,
+  domains, IPs, files written, read, executed and probed, apps. `-v` adds
+  the trace, and `-vv` the decoded strings, the unanswered questions, next
+  steps for the sample and where each IOC came from (the script, or the
+  emulator's own values). `--json` prints the same levels as JSON, and
+  `-o FILE` the whole report. IOCs are defanged in the text (`--defang`).
 
   The shell emulation decodes what scripts hide in `do shell script`:
   base64 piped to `bash`, `$(…)`, variables, `${…}`, `for`/`if`/`case`.
-  Unanswered questions are the innermost command or URL. IOCs are defanged
-  in the text report (`--defang`). Dropped files get a sha256 and a type.
-  `--brute-force` explores both sides of `if`s to get past anti-analysis
-  checks, and `--assume-files` lets file stealers reach their targets. The
-  fake Mac is a TOML file (`--print-defaults`), and every IOC says whether
-  it came from the script or from the emulator's own values. The report
-  ends with next steps for the sample: the options or answers that would
-  get it further. Scripts with only event handlers (folder actions,
+  Unanswered questions are the innermost command or URL. `--brute-force`
+  explores both sides of `if`s to get past anti-analysis checks, and
+  reports the IOCs of every path it explored; `--assume-files` lets file
+  stealers reach their targets. The fake Mac is a TOML file
+  (`--print-defaults`). Scripts with only event handlers (folder actions,
   droplets) have each handler emulated. See `docs/emulator.md`,
-  `docs/answers-file.md` and `docs/emulation-model.md`.
+  `docs/answers-file.md`, `docs/brute-force.md` and
+  `docs/emulation-model.md`.
 
-- **Decompiling sample zips.** `applescript_decompile sample.zip` reads a
+- **Decompiling sample zips.** `osatool decompile sample.zip` reads a
   VirusTotal or MalwareBazaar zip (password `infected`, or
   `--zip-password`) in memory and decompiles the script in it, without
   extracting it to disk; `--zip-file` picks one when it holds several.
-  `applescript_decompiler.loading` (scripts from bytes and zips) is shared
-  by both command-line tools.
+  `applescript_tools.loading` (scripts from bytes and zips) is shared by
+  the command-line tools.
 
-- **Offline compiler** (`applescript_decompiler.compiler`). It parses
+- **Offline compiler** (`applescript_tools.compiler`). It parses
   AppleScript source into the decompiler's AST, without `osacompile`, on
   any OS. It's checked against `osacompile` by `tests/test_compiler.py`.
   The emulator uses it for plain-text scripts and nested `run script` /
-  `osascript -e` source.
+  `osascript -e` source. With it the emulator's tests run on any OS: where
+  `osacompile` is missing they parse their scripts offline.
 
 ## 2.0.1 (2026-11-24)
 
@@ -78,7 +125,7 @@ Output that compiled to a different script, or didn't compile:
 The vendored disassembler is now 0.2.1: RefID errors go to stderr, and
 back-references to integers, reals, booleans, styled text and
 identifiers resolve. See
-[jinmo_applescript_disassembler/CHANGELOG.md](jinmo_applescript_disassembler/CHANGELOG.md).
+[jinmo_applescript_disassembler/CHANGELOG.md](applescript_tools/disassembler/CHANGELOG.md).
 The dependency on it is pinned to the `v2.0.1` tag.
 
 ## 2.0.0 (2026-11-21)
@@ -190,7 +237,7 @@ Output that compiled to a different script, or didn't compile:
 The vendored disassembler is now 0.2.0: it loads scripts that contain
 script objects, and its listing no longer goes out of step on opcodes
 with operands. See
-[jinmo_applescript_disassembler/CHANGELOG.md](jinmo_applescript_disassembler/CHANGELOG.md).
+[jinmo_applescript_disassembler/CHANGELOG.md](applescript_tools/disassembler/CHANGELOG.md).
 
 The dependency on it is now pinned to the `v2.0.0` tag. It used to follow
 `main`, so an install of any other revision could pair the decompiler with

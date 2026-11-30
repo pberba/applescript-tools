@@ -6,7 +6,7 @@ disk, a check that should go the other way. It can also change the fake
 Mac itself.
 
 ```shell
-applescript_emulate sample.zip --answers answers.toml --update-answers
+osatool emulate sample.zip --answers answers.toml --update-answers
 # answers.toml now lists the questions nothing answered, each with the value "?":
 # replace the ones you know, then run the same command again
 ```
@@ -29,14 +29,14 @@ property, a file) is answered by the first of these that has a reply:
 1. **The answers file** (`--answers`).
 2. **The emulator itself:** the mini shell's built-in commands and the
    models of apps and Cocoa classes ([emulation-model.md](emulation-model.md)).
-3. **The fake Mac** ([`default_mac.toml`](../applescript_decompiler/emulator/mac/data/default_mac.toml)):
+3. **The fake Mac** ([`default_mac.toml`](../applescript_tools/emulator/mac/data/default_mac.toml)):
    recon commands, IP lookups, the user, the disk. With `-i` these are only
    the pre-filled reply.
 4. **An interactive prompt** (`-i`, see
    [emulator.md](emulator.md#answering-interactively)).
 5. **Nothing:** the value becomes unknown. It remembers where it came from
    and flows through the rest of the script (`"/Users/" & «do shell script
-   "whoami"»`), and the question is listed under *Unanswered*.
+   "whoami"»`), and the question is listed under *Unanswered* (`-vv`).
 
 Every event records which of these answered it (`answered_by`), and every
 IOC that contains one of your replies is tagged `answers` or `interactive`.
@@ -139,7 +139,7 @@ LANG = "en_US.UTF-8"
 ## Changing the fake Mac
 
 The same file can change anything in `default_mac.toml`
-(`applescript_emulate --print-defaults` prints it). Set only the values you
+(`osatool emulate --print-defaults` prints it). Set only the values you
 want different:
 
 ```toml

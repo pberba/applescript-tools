@@ -1,11 +1,11 @@
 # How the emulator models a Mac
 
-`applescript_emulate` never runs anything. Whenever a script asks the
+`osatool emulate` never runs anything. Whenever a script asks the
 machine for something (a command's output, a file, a web page, an app's
 reply), the emulator answers from one of these sources:
 
 - **the script itself:** values computed from its own literals and logic;
-- **the fake Mac:** [`default_mac.toml`](../applescript_decompiler/emulator/mac/data/default_mac.toml),
+- **the fake Mac:** [`default_mac.toml`](../applescript_tools/emulator/mac/data/default_mac.toml),
   or your changes to it;
 - **your answers:** an answers file, or replies typed in `--interactive` mode;
 - **an assumption:** `--assume-files`, an unknown `if`, a brute-forced branch;
@@ -22,7 +22,7 @@ emulator is in [emulator.md](emulator.md), and changing its answers in
 
 `default_mac.toml` describes an ordinary, physical MacBook Air, so most
 scripts run with no answers file, and anti-VM checks see nothing unusual.
-Print it with `applescript_emulate --print-defaults`, and change any of it
+Print it with `osatool emulate --print-defaults`, and change any of it
 in an answers file ([Changing the fake Mac](answers-file.md#changing-the-fake-mac)).
 
 | Section | What |
@@ -50,6 +50,9 @@ to the real disk.
   `duplicate`/`make`, `NSData writeToFile:`, … change the disk.
   - Files the script created or changed are its **dropped files**: listed
     with their content when known, a sha256 and a type.
+  - A file the script wrote and then deleted (`rm`, Finder `delete`,
+    `removeItemAtPath:`) stays a dropped file, with what it held when it
+    was deleted. `--dump-dir` saves it with `.deleted` after its name.
   - A file whose content can't be known (a download nobody answered) has an
     unknown content.
 - **Reads:** `read`, `cat`, `< file`, and the source of every copy count as
@@ -66,6 +69,9 @@ to the real disk.
     `default_entry` (`emulated`).
   - The contents of assumed files are unknown. IOCs reached through an
     assumed path are tagged `assumed`.
+  - Placeholders come to an end: a default entry is a file with nothing
+    inside, and an entry from a rule is a folder holding one default entry.
+    A script that walks folders recursively finishes.
   - Scripts often filter listings by name (only `*.log`, only `config.json`).
     Add a rule with those names, in your own answers file, to make the
     script take that path.
@@ -115,6 +121,13 @@ evaluates as much as it can without running a program:
 - **Unknown parts:** a command with unknown parts (`"curl " & «unknown»`) is
   still parsed for its IOCs, with nothing run or written. Its events are
   marked `partial`.
+  - `echo`, `printf`, `cat`, the interpreters and `curl` pass an unknown
+    part of their input through.
+  - A tool that transforms its input (`base64`, `tr`, `cut`, `sed`, …)
+    can't compute on one: its output is unknown, rather than the decoding
+    of a placeholder.
+- **Bytes:** `printf '\xHH'` and `echo -e` escapes produce bytes, so a
+  payload written as hex or octal escapes is decoded as the shell would.
 
 Each shell event records the command as the script ran it (`command`), and,
 where they differ, after variables and `$(…)` were expanded (`expanded`)
@@ -136,6 +149,13 @@ Nothing is fetched.
 - **`NSData dataWithContentsOfURL:`, `NSURLConnection` and `NSString
   stringWithContentsOfURL:`** work the same way.
 - **`open location`** and **`NSWorkspace openURL:`** are only recorded.
+
+An unanswered request is taken to **succeed with content nobody knows**:
+`curl -o` reports success, `NSURLConnection` returns no error, and the body
+is never `missing value`. So `if recvData is missing value` is false, not
+an assumption, and the script goes on as it would when its server answers.
+The same holds for `do shell script`, whose result is always text. To see
+what the script does with the real content, answer the URL.
 
 ## Applications and Apple events
 
@@ -196,7 +216,7 @@ and constants such as `NSUTF8StringEncoding`.
 | What | Answer |
 | --- | --- |
 | `display dialog`, `choose from list`, … | the answers file's `[[dialogs]]`. Otherwise the default answer, or the profile's `dialog_text`, and the default button |
-| `system info`, `system attribute`, `path to` | the profile |
+| `system info`, `system attribute`, `path to` | the profile (`path to frontmost application` is the profile's `frontmost_app`) |
 | `the clipboard` | the profile's `clipboard`, and whatever the script put there |
 | `current date`, `delay`, `sleep` | the fixed `clock`; delays advance it without waiting |
 | `random number` | a seeded generator: the same numbers every run, tagged `emulator: random` |
@@ -207,15 +227,36 @@ and constants such as `NSUTF8StringEncoding`.
 - **An unknown `if` condition** takes the `then` branch, logged as an
   `assumption`. With `-i` it's asked; with `[[conditions]]` it's answered;
   `--brute-force` tries both.
+  - **A guard is the exception:** when the `then` branch is only an `error`
+    statement (`if reply is "" then error "no reply"`), the unknown
+    condition is assumed false. Taking it would end that path on a guess;
+    the script carries on as if the check passed. The rule holds inside
+    a `try` as well, so its `on error` block isn't run on that guess:
+    `--brute-force` or a `[[conditions]]` answer shows it.
+- **A guessed way out of a loop** isn't taken while the loop does new
+  things. In a loop over a list or a count, an `exit repeat` reached only
+  because an unknown condition was assumed true (`if reply is not "" then
+  exit repeat`) is skipped, with an `assumption` event, as long as the pass
+  did something the earlier ones didn't. So a script trying a list of
+  servers shows all of them, not only the first. A retry loop, whose passes
+  repeat, ends on its second pass. A condition you answer, or one that is
+  known, exits as written.
 - **A loop that only repeats** is cut once 30 iterations in a row produce
   only actions it has already produced (asking for the same dialog until the
   reply is accepted, polling the same command). The trace gets a `loop_cut`
   event, and emulation continues after the loop. A loop that produces no
   actions at all, like a string decoder, always runs to the end, and
   `--max-steps` stops anything else.
+- **A polling loop** is cut after 5 passes: a `repeat`, `repeat while` or
+  `repeat until` whose every pass waits (`delay`) and runs the statements
+  it already ran, even when their text differs each time (a timestamp, a
+  new message). So is a handler that polls by calling itself. Loops over a
+  list or a count are never cut this way: they end by themselves.
+  - A polling loop that was cut and is entered again (a supervisor loop
+    restarts the handler that polls) is cut on its first repeating pass.
 - **`--brute-force`** inverts `if` decisions over several runs and reports
   the deepest. IOCs that only appear after a flipped branch are tagged
-  `forced`.
+  `forced`. See [brute-force.md](brute-force.md).
 - **`-k`** skips statements whose errors nothing catches; the real script
   would stop there. Without it, the emulator raises errors where
   AppleScript would (undefined variable, bad index, failed coercion).
@@ -244,6 +285,10 @@ and constants such as `NSUTF8StringEncoding`.
 
 ## Limits
 
+- **Emulator bugs:** an unexpected error inside a model (a shell built-in,
+  an app, an ObjC class, a Standard Additions command) doesn't end the run.
+  It's recorded as a `model_error` event, the call's result is unknown, and
+  *Next steps* (`-vv`) says so. The results after it may be incomplete.
 - **AppleScriptObjC** beyond the classes above returns unknown objects.
   Delegates, blocks and asynchronous APIs (`NSURLSession` tasks) are not
   modelled.
@@ -262,7 +307,8 @@ and constants such as `NSUTF8StringEncoding`.
 ## Reading the IOCs
 
 Every URL, domain, IP and file path in the report says where it came from.
-In the text report it's the column after each IOC; in the JSON it's
+In the text report it's the column after each IOC (`-vv` shows `script` and
+`forced` too); in the JSON it's
 `ioc_provenance`, mapping `{value: {"generic", "from"}}`.
 
 | Tag | Meaning |
@@ -280,6 +326,14 @@ In the text report it's the column after each IOC; in the JSON it's
 - invented values are placeholders, so `/tmp/48213/FileGrabber/x` is
   `/tmp/{random}/FileGrabber/x`.
 
+**Strings still being built.** A URL that another URL continues in the
+middle of a word (`http://www.exam` on the way to
+`http://www.example.invalid/x`) is a string the script was still putting
+together, and is left out. A longer URL that continues after `/`, `?` or
+`&` is another address: both are listed. So is a URL the script did
+something with (it is in a command, a request or another event): `…/up`
+next to `…/upload` are two addresses.
+
 **Limits.** Tags are found by looking for the supplied values inside each
 IOC:
 - A script that happens to contain the same text as a profile value (say
@@ -293,8 +347,8 @@ statement, and the `decoded` and `expanded` shell commands.
 ## Code layout
 
 ```
-applescript_decompiler/emulator/
-  cli.py                   applescript_emulate
+applescript_tools/emulator/
+  cli.py                   osatool emulate
   core/                    the AppleScript language, and nothing about the Mac
     interpreter.py         statements, handlers, script objects, tell, nested
                            scripts; routes each command to a model
@@ -306,17 +360,19 @@ applescript_decompiler/emulator/
     vfs.py, answers.py     the virtual disk; the answers file and prompts
     data/default_mac.toml  the defaults
   models/                  what scripts talk to
+    events.py              @command(code): how a model registers Apple events
     standard_additions.py  display dialog, path to, read/write, run script, …
     shell/                 do shell script: minishell.py (parsing, expansion),
                            builtins.py (text and file tools, curl),
-                           recon.py (machine queries), textutils.py (awk, sed)
+                           recon.py (machine queries), textutils.py (awk, sed),
+                           common.py (ShellResult, Unhandled)
     apps/                  tell application: base.py, router.py, generic.py,
                            finder.py, system_events.py, terminal.py
-    objc/                  AppleScriptObjC: bridge.py, and foundation.py,
-                           network.py, process.py, files.py, appkit.py,
-                           scripting.py
+    objc/                  AppleScriptObjC: bridge.py, runtime.py (classes,
+                           constants), and foundation.py, network.py,
+                           process.py, files.py, appkit.py, scripting.py
   analysis/                report.py (report, IOC origins, defanging),
-                           explore.py (--brute-force)
+                           explore.py (--brute-force: brute-force.md)
 ```
 
 A command in the script goes to the first of these that takes it: the
@@ -329,6 +385,19 @@ Models reach the rest of the emulator through a few things only: `emu.mac`
 trace), `emu.as_text()`, `emu.render()` and `emu.render_text()` (values as
 text), `emu.shell.run()` and `emu.run_source()` (nested commands and
 scripts).
+
+Exceptions the emulator raises on purpose derive from
+`values.EmulatorSignal` (an AppleScript error, `Unhandled`, the step
+budget…). Anything else raised inside a model is a bug: the boundary records
+it with `emu.model_error()` and returns unknown. Tests run with
+`strict_models` on (`tests/conftest.py`), where such a bug ends the run as
+`emulator_error`.
+
+**How a model is found.** Apple event codes aren't names, so the models
+that answer them (Standard Additions, the applications) register a method
+per code with the same `@command(code)` (`models/events.py`). Shell
+commands and ObjC selectors are names already, so those models are looked
+up by method name.
 
 **Adding a model:**
 
