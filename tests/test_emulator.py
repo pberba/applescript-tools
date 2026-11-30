@@ -1436,6 +1436,42 @@ do shell script "mkdir -p /tmp/emu_" & n & " && echo x > ~/Documents/emu_note.tx
     assert "~/Documents/emu_note.txt" in text and "profile: hostname" in text
 
 
+def test_finder_renames_a_file_held_as_an_alias(tmp_path):
+    """`set name of anAlias to …` in a Finder tell is a rename on the fake
+    disk: of a folder with what it holds, of a file, and (as an event only)
+    of something the fake Mac doesn't have. Outside a tell it is an error."""
+    src = tmp_path / "rename.applescript"
+    src.write_text('''
+set base to "/tmp/emu_rename"
+do shell script "mkdir -p " & quoted form of (base & "/box") & "; echo hello > " & quoted form of (base & "/box/note.txt")
+tell application "Finder"
+    set d to (POSIX file (base & "/box") as alias)
+    set (name of d) to "box.bak"
+    set f to (POSIX file (base & "/box.bak/note.txt") as alias)
+    set (name of f) to "kept.txt"
+    duplicate (POSIX file (base & "/box.bak/kept.txt") as alias) to (POSIX file base as alias) replacing true
+    set gone to (POSIX file (base & "/not_there") as alias)
+    set (name of gone) to "still_not_there"
+end tell
+try
+    set (name of d) to "outside"
+on error e
+    set outside to e
+end try
+''')
+    r = emulate_file(str(src))
+    assert r["status"] == "completed"
+    assert [(f["path"], f["data"]) for f in r["dropped_files"]] == [
+        ("/tmp/emu_rename/box.bak/kept.txt", b"hello\n"), ("/tmp/emu_rename/kept.txt", b"hello\n")]
+    moves = [(e["src"], e["path"]) for e in r["events"] if e["kind"] == "file_copy" and e["move"]]
+    assert moves == [("/tmp/emu_rename/box", "/tmp/emu_rename/box.bak"),
+                     ("/tmp/emu_rename/box.bak/note.txt", "/tmp/emu_rename/box.bak/kept.txt"),
+                     ("/tmp/emu_rename/not_there", "/tmp/emu_rename/still_not_there")]
+    sets = [e["command"] for e in r["events"] if e["kind"] == "apple_event" and e["code"] == "coresetd"]
+    assert sets[0] == 'set (name of POSIX file "/tmp/emu_rename/box") to "box.bak"' and len(sets) == 3
+    assert "set" in r["variables"]["globals"]["outside"]
+
+
 def format_text_for(report, verbose=0):
     from applescript_tools.emulator.analysis.report import format_text
 

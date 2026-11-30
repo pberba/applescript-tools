@@ -42,3 +42,7 @@ class App:
     def get(self, src: str, node):
         """(found, value, answered_by) for `get <src>` sent to the app."""
         return False, None, None
+
+    def set(self, item, prop: str, value, seq: int):
+        """`set <prop> of <item> to <value>`, already recorded as the
+        `apple_event` `seq`: what it changes on the fake Mac, if anything."""

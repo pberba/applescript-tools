@@ -45,6 +45,15 @@ class AppRouter:
             self.emu.model_error("app", f"{app}: {src}", e)
             return model.default_reply(code, seq, src)
 
+    def set(self, app: str, item, prop: str, value, seq: int):
+        """`set <prop> of <item> to <value>` sent to `app`, whose `apple_event` is `seq`."""
+        try:
+            self.app(app).set(item, prop, value, seq)
+        except (EmulatorSignal, RecursionError):
+            raise
+        except Exception as e:
+            self.emu.model_error("app", f"{app}: set {prop}", e)
+
     def get(self, app: str, src: str, node):
         """(found, value, answered_by) for `get <src>` sent to `app`."""
         found, value = self.emu.answers.app_get(app, src)

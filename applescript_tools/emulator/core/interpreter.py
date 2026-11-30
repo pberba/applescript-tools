@@ -878,19 +878,28 @@ class Emulator(Operators):
             if V.is_unknown(container) or isinstance(container, V.ObjCRef):
                 self.event("set_unknown", target=print_node(target), value=self.render(value))
                 return
+            if isinstance(container, V.FileRef) and frame.tells and isinstance(frame.tells[-1], V.AppObject):
+                # `set name of anAlias to …` in a tell block: the application's to do
+                self._app_set(frame.tells[-1], target, value, frame, item=container)
+                return
             raise V.ASError(f"Can’t set {print_node(target)}.", -10006)
         if isinstance(target, A.Keyword) and target.value == "txdl":
             self.tid = value
             return
         self.event("set_unknown", target=print_node(target), value=self.render(value))
 
-    def _app_set(self, container, target, value, frame):
+    def _app_set(self, container, target, value, frame, item=None):
+        """`item`: the file a property is set of, when it is a value (an alias) and not a specifier."""
         app = container.name if isinstance(container, V.AppObject) else container.app
         node = target
-        if isinstance(target, A.BinaryOp) and target.op is B.GET_PROPERTY:
-            node = A.BinaryOp(op=B.GET_PROPERTY, left=self._subst(target.left, frame), right=self._spec_node(container, target.right))
+        is_property = isinstance(target, A.BinaryOp) and target.op is B.GET_PROPERTY
+        if is_property:
+            of = value_to_node(item) if item is not None else self._spec_node(container, target.right)
+            node = A.BinaryOp(op=B.GET_PROPERTY, left=self._subst(target.left, frame), right=of)
         src = print_node(node, app)
-        self.event("apple_event", app=app, command=f"set {src} to {to_source(value)}", code="coresetd")
+        seq = self.event("apple_event", app=app, command=f"set {src} to {to_source(value)}", code="coresetd")
+        if is_property and isinstance(target.left, A.Keyword):
+            self.apps.set(app, container if item is None else item, target.left.value, value, seq)
 
     def exec_repeat(self, s: A.RepeatStatement, frame: Frame):
         watch = _LoopWatch(self, s)

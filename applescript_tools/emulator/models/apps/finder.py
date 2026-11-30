@@ -51,6 +51,23 @@ class Finder(App):
             results.append(V.FileRef(target, "alias"))
         return results if isinstance(d, list) else results[0]
 
+    def set(self, item, prop, value, seq):
+        """`set name of <item> to …`: a rename on the virtual disk."""
+        src = self.path(item)
+        if prop != "pnam" or src is None or not isinstance(value, str):
+            return
+        emu, vfs = self.emu, self.emu.mac.vfs
+        src = vfs.norm(src).rstrip("/")
+        target = posixpath.join(posixpath.dirname(src), value)
+        ev = emu.event("file_copy", src=src, path=target, move=True, via="Finder (rename)")
+        inside = lambda p: p == src or p.startswith(src + "/")  # noqa: E731
+        for d in sorted(filter(inside, vfs.dirs)):
+            vfs.mkdir(target + d[len(src):])
+            vfs.remove(d, moved=True)
+        for p in list(filter(inside, vfs.files)):
+            vfs.write(target + p[len(src):], vfs.files[p].data, seq=ev)
+            vfs.remove(p, moved=True)
+
     @command("coredelo")
     def delete(self, d, p, seq):
         emu = self.emu
