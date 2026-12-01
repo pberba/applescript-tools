@@ -1,8 +1,6 @@
 # applescript-tools
 
-Tools for analysing AppleScript malware, including run-only scripts, without
-a Mac VM. They install one command, `osatool` (Python package
-`applescript_tools`):
+Tools for analysing AppleScript malware, including run-only scripts:
 
 - **`osatool decompile`** turns compiled, run-only `.scpt` files back into
   source; see the
@@ -14,10 +12,7 @@ a Mac VM. They install one command, `osatool` (Python package
   which the decompiler also uses to load scripts.
 - **`osatool emulate`** triages a sample: it emulates the script with a
   fake Mac and reports the commands it runs, what it downloads and uploads,
-  the files it reads and drops, and the IOCs. Nothing is executed.
-- **An offline compiler** (`applescript_tools.compiler`) parses
-  AppleScript source into the same AST, so source text and compiled
-  scripts are handled alike, on any OS.
+  the files it reads and drops, and the IOCs.
 
 ## Installation
 
