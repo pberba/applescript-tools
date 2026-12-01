@@ -1,38 +1,61 @@
 [build-system]
-requires = ["setuptools>=45", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "applescript-decompiler"
-version = "2.0.1"
-description = "A decompiler for run-only applescripts"
+name = "applescript-tools"
+version = "3.0.0"
+description = "Tools for analyzing AppleScript malware: decompiler, disassembler, emulator"
 authors = [{name = "pberba"}]
 readme = "README.md"
+license = "MIT"
+# the second one: the vendored disassembler (Jinmo/applescript-disassembler), MIT too
+license-files = ["LICENSE", "applescript_tools/disassembler/LICENSE"]
 requires-python = ">=3.10"
+keywords = ["applescript", "osascript", "decompiler", "disassembler", "emulator", "malware-analysis", "macos"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Disassemblers",
+]
 dependencies = [
-  # pinned to this release: the decompiler needs the disassembler it ships with
-  "jinmo-applescript-disassembler @ git+https://github.com/pberba/applescript-decompiler@v2.0.1#subdirectory=jinmo_applescript_disassembler",
+  # emulator answers files; tomllib is built in from Python 3.11
+  "tomli>=1.1; python_version < '3.11'",
 ]
 
 [project.urls]
-Homepage = "https://github.com/pberba/applescript-decompiler"
+Homepage = "https://github.com/pberba/applescript-tools"
+Documentation = "https://github.com/pberba/applescript-tools/tree/main/docs"
+Changelog = "https://github.com/pberba/applescript-tools/blob/main/CHANGELOG.md"
+Issues = "https://github.com/pberba/applescript-tools/issues"
 
 [project.scripts]
-applescript_decompile = "applescript_decompiler.decompiler:cli"
+osatool = "applescript_tools.cli:main"
+# the commands before osatool, kept working
+applescript_decompile = "applescript_tools.decompiler:cli"
+applescript_disassemble = "applescript_tools.disassembler.disassembler:cli"
+applescript_emulate = "applescript_tools.emulator.cli:cli"
 
-[tool.setuptools]
-packages = ["applescript_decompiler"]
+[tool.setuptools.packages.find]
+# applescript_decompiler: the old import name
+include = ["applescript_tools*", "applescript_decompiler"]
 
 [tool.setuptools.package-data]
-applescript_decompiler = ["data/*.sdef"]
-
-[tool.uv.sources]
-jinmo-applescript-disassembler = { path = "jinmo_applescript_disassembler" }
+applescript_tools = ["data/*.sdef", "data/*.json", "emulator/mac/data/*.toml"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+zip = ["pyzipper"]  # AES-encrypted sample zips (standard zip encryption needs nothing)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# run from a checkout without installing either package
-pythonpath = [".", "jinmo_applescript_disassembler"]
+# run from a checkout without installing the package
+pythonpath = ["."]

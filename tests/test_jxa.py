@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from applescript_decompiler.jxa import extract_jxa_source, is_jxa
+from applescript_tools.jxa import extract_jxa_source, is_jxa
 
 FIXTURES = Path(__file__).parent / "fixtures"
 JXA_SOURCES = sorted((FIXTURES / "jxa").glob("*.js"))
@@ -41,7 +41,7 @@ def test_cli_prints_jxa_source(tmp_path):
     src = JXA_SOURCES[0]
     out = tmp_path / "script.scpt"
     subprocess.run(["osacompile", "-l", "JavaScript", "-x", "-o", str(out), str(src)], check=True)
-    from applescript_decompiler.decompiler import cli
+    from applescript_tools.decompiler import cli
     import contextlib
     import io
 

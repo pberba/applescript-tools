@@ -1,27 +1,53 @@
 # AGENTS.md
 
-A decompiler for run-only (compiled, source-stripped) AppleScript `.scpt`
-files, written in Python. It also extracts the source of JXA (JavaScript for
-Automation) scripts, which keep it in the file.
+applescript-tools: tools for analysing AppleScript, written in Python, with
+one command, `osatool`:
+
+- `osatool decompile`: run-only (compiled, source-stripped) `.scpt` back to
+  source; JXA scripts keep their source, which is extracted;
+- `osatool disassemble`: the bytecode;
+- `osatool emulate`: runs a script with a fake Mac and reports what it does,
+  nothing executed;
+- an offline compiler: source text to the same AST, without `osacompile`.
 
 More detail:
 
 - [docs/development.md](docs/development.md): setup and an index to the rest
-  of the docs (how it works, library usage, analyzers, scripting
-  dictionaries, testing).
+  of the docs, by tool (emulator, decompiler, disassembler, compiler,
+  library, testing).
 
 ## Layout
 
 ```
-applescript_decompiler/        the decompiler (package: applescript-decompiler)
-  decompiler.py                bytecode -> AST, CLI (`applescript_decompile`)
+applescript_tools/             everything (distribution: applescript-tools)
+  cli.py                       `osatool` and its subcommands
+  decompiler.py                bytecode -> AST, CLI (`osatool decompile`)
   ast.py                       AST nodes, AppleScript printer, literal conversion
   analyzer.py                  optional printer overrides (deobfuscation helpers)
   jxa.py                       JXA detection/extraction, .scptd/.app bundle paths
-  utils.py                     Apple event code tables, .sdef loading
-  data/*.sdef                  bundled app dictionaries (command/parameter names)
-jinmo_applescript_disassembler/ vendored FAS loader + opcode table (own package,
-                               own CHANGELOG.md and setup.py version)
+  loading.py                   scripts from bytes and sample zips (shared by
+                               the three commands)
+  utils.py                     loads the terminology in data/
+  compiler/                    offline compiler: source text -> the same AST,
+                               no osacompile (docs/compiler.md)
+  emulator/                    `osatool emulate`: runs the AST with fake
+                               answers, nothing executed (docs/emulator.md)
+    core/                      the AppleScript language only: interpreter,
+                               operators, values
+    mac/                       the fake Mac every model shares: disk, clock,
+                               clipboard, network, answers, default_mac.toml
+    models/                    what scripts talk to: standard_additions.py,
+                               shell/ (do shell script), apps/ (tell
+                               application: one class per app, a router and a
+                               generic fallback), objc/ (AppleScriptObjC)
+    analysis/                  the report, IOC origins, brute force
+  data/                        all terminology: *.sdef (app dictionaries),
+                               core_aeut.json (AppleScript's own terms),
+                               term_overrides.json (names neither gives)
+  disassembler/                vendored Jinmo/applescript-disassembler: FAS
+                               loader, opcode table, `osatool disassemble`
+                               (own CHANGELOG.md)
+applescript_decompiler/        the old import name: an alias of applescript_tools
 tests/                         pytest suite; fixtures in tests/fixtures
 demo/                          demo source, its run-only build, decompiled output
 ```
@@ -34,12 +60,11 @@ Python 3.10+. Most tests and anything that compiles AppleScript need macOS
 ```shell
 uv run --with pytest pytest                      # all tests
 uv run --with pytest pytest -k x24               # one fixture
-uv run applescript_decompile demo/demo_runonly.scpt
+uv run osatool decompile demo/demo_runonly.scpt
 ```
 
-Without uv: `pip install -e ./jinmo_applescript_disassembler -e . pytest`.
-pytest needs no install: `pyproject.toml` puts the checkout and the vendored
-package on `sys.path`.
+Without uv: `pip install -e . pytest`. pytest needs no install:
+`pyproject.toml` puts the checkout on `sys.path`.
 
 ## Tests
 
@@ -49,7 +74,11 @@ package on `sys.path`.
   original. Comments, whitespace and parentheses don't matter; a wrong
   operator, a lost statement or a renamed variable does.
 - **Never run fixtures or decompiled scripts.** Fixtures may have side
-  effects; the tests only compile.
+  effects; the tests only compile. The one exception is opt-in:
+  `tests/test_emulator_differential.py` runs small pure-computation scripts
+  with osascript (only with `RUN_OSASCRIPT=1`) to check the emulator against
+  real AppleScript; `tests/differential.py` refuses any case that could reach
+  outside the process.
 - **No malware-like content in tests, fixtures or docs**, not even inert or
   encoded: EDR on the machine of anyone who clones or tests the repo could
   flag it. Test obfuscation techniques (ciphers, `character id`, text item
@@ -80,10 +109,14 @@ is fixed.
   Make one commit per fix, with its fixture.
 - **Keep enum values stable.** Add new `BinaryOpKind`/`UnaryOpKind` members at
   the end; their values appear in node reprs used by library users.
-- **Disassembler changes** go in `jinmo_applescript_disassembler/CHANGELOG.md`.
-  Bump its `setup.py` version on release.
+- **Disassembler changes** go in `applescript_tools/disassembler/CHANGELOG.md`.
+- **Keep the old names working.** `applescript_decompiler.*` and the
+  `applescript_decompile`, `applescript_disassemble`, `applescript_emulate`
+  commands are aliases
+  (`applescript_tools/_compat.py`, `pyproject.toml`); library users rely on
+  them.
 - **Regenerate the demo** after output changes:
-  `applescript_decompile demo/demo_runonly.scpt > demo/demo_output.out`.
+  `osatool decompile demo/demo_runonly.scpt > demo/demo_output.out`.
   The output must still recompile to the original bytecode.
 - **Print valid AppleScript.** The output must compile. Bar identifiers that
   clash with terms (`|name|`, `|count|`) and parenthesise where AppleScript's

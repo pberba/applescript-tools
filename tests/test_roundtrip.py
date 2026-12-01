@@ -30,11 +30,11 @@ import pytest
 
 pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="needs osacompile")
 
-import jinmo_applescript_disassembler.engine.runtimeobjects as rto  # noqa: E402
-from jinmo_applescript_disassembler.engine.fasobjects.data_block import Descriptor  # noqa: E402
-from jinmo_applescript_disassembler.engine.fasparser import Loader  # noqa: E402
+import applescript_tools.disassembler.engine.runtimeobjects as rto  # noqa: E402
+from applescript_tools.disassembler.engine.fasobjects.data_block import Descriptor  # noqa: E402
+from applescript_tools.disassembler.engine.fasparser import Loader  # noqa: E402
 
-from applescript_decompiler.decompiler import run_decompiler  # noqa: E402
+from applescript_tools.decompiler import run_decompiler  # noqa: E402
 
 FIXTURES = sorted((Path(__file__).parent / "fixtures").glob("*.applescript"))
 
@@ -166,3 +166,16 @@ def test_bytecode_equivalent_long_raw_data(tmp_path, roundtrip):
     src = tmp_path / "long_raw_data.applescript"
     src.write_text("set x to «data rdat" + "41" * 70000 + "»\nreturn x\n")
     test_bytecode_equivalent(src, roundtrip)
+
+
+def test_dictionary_terms_are_named(roundtrip):
+    """x40: properties whose code a command also ends in, and the names of
+    data/term_overrides.json. A raw code compiles to the same bytecode, so
+    the names themselves are checked here."""
+    _, decompiled, _ = roundtrip(Path(__file__).parent / "fixtures" / "x40_term_names.applescript")
+    source = decompiled.read_text()
+    assert "«" not in source, source
+    for term in ("connected of", "playing of", "presenting of", "every folder action", "enabled of folder action 1",
+                 "folder actions enabled", "URL of", "MSDOS format", "toolbar visible of", "is application",
+                 "is real", "as small integer"):
+        assert term in source, (term, source)

@@ -9,7 +9,7 @@ import contextlib
 import io
 import struct
 
-from jinmo_applescript_disassembler.engine import fasparser as F
+from applescript_tools.disassembler.engine import fasparser as F
 
 
 def table(data):

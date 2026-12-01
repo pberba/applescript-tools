@@ -6,10 +6,10 @@ osacompile overflows long before a handler has that many literals, so the
 handler is built in memory instead of compiled from a fixture.
 """
 
-import jinmo_applescript_disassembler.engine.runtimeobjects as rto
-from jinmo_applescript_disassembler.engine.util import opcodes
+import applescript_tools.disassembler.engine.runtimeobjects as rto
+from applescript_tools.disassembler.engine.util import opcodes
 
-from applescript_decompiler.decompiler import decompile_script
+from applescript_tools.decompiler import decompile_script
 
 
 def text(s):

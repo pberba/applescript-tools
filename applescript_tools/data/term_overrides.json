@@ -1,0 +1,21 @@
+{
+  "_about": "Term names that core_aeut.json and the bundled .sdef files don't give, by suite (\"AppleScript Language\" or an application's name). They win over both. See docs/scripting-dictionaries.md.",
+  "AppleScript Language": {
+    "capp": "application",
+    "expa": "expansion"
+  },
+  "StandardAdditions": {
+    "asip": "icon position",
+    "agcp": "current application"
+  },
+  "System Events": {
+    "foac": "folder action",
+    "enbl": "enabled",
+    "faen": "folder actions enabled"
+  },
+  "Finder": {
+    "ffnd": "find",
+    "ffav": "add to favorites",
+    "zumf": "zoomed full size"
+  }
+}
