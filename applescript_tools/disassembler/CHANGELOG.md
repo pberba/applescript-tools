@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## applescript-tools 3.0.0 (2026-12-01)
 
 - **Part of applescript-tools.** The package moved from
   `jinmo_applescript_disassembler` to `applescript_tools.disassembler`, and
