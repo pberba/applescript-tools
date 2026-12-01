@@ -21,6 +21,8 @@ a Mac VM. They install one command, `osatool` (Python package
 
 ## Installation
 
+From [PyPI](https://pypi.org/project/applescript-tools/):
+
 ```shell
 pip install applescript-tools
 ```
@@ -38,8 +40,41 @@ uv run osatool --help
 
 ## Triage a sample
 
+Pass the sample as it is, whatever its file name: a compiled script, an
+applet, source text, a shell script, or the zip it came in.
+
 ```shell
+osatool emulate sample.scpt           # a compiled script, run-only or not
+osatool emulate Sample.app            # an applet, or a .scptd bundle
+osatool emulate sample.applescript    # source text: parsed offline, so no osacompile and no Mac
+osatool emulate dropper.sh            # a shell script, with the AppleScript it passes to osascript
 osatool emulate ~/Downloads/<sha256>.zip   # a VirusTotal/MalwareBazaar zip (password "infected"), read in memory
+```
+
+For example, a script that builds its command at run time:
+
+```applescript
+set u to "https://docs.example.invalid/" & "x"
+do shell script "curl -s " & u & " -o /tmp/a.txt"
+```
+
+```console
+$ osatool emulate sample.applescript
+== Dropped files ==
+  /tmp/a.txt  «downloaded hxxps://docs[.]example[.]invalid/x»
+
+== IOCs ==
+shell_commands:
+  curl -s hxxps://docs[.]example[.]invalid/x -o /tmp/a.txt
+urls:
+  hxxps://docs[.]example[.]invalid/x
+domains:
+  docs[.]example[.]invalid
+files_written:
+  /tmp/a.txt
+
+status: completed   steps: 2
+(-v shows the trace; -vv also shows: 1 decoded string(s), 1 unanswered question(s), 1 next step(s))
 ```
 
 The report is the files the script drops and its IOCs: every shell command,
@@ -50,11 +85,11 @@ decoded strings, the questions nothing answered and the next steps for this
 sample. Typically:
 
 ```shell
-osatool emulate sample.zip -v                             # with the trace
-osatool emulate sample.zip --brute-force --assume-files   # past anti-VM checks, into a stealer's target list
-osatool emulate sample.zip --answers a.toml --update-answers   # unanswered questions go in a.toml as "?"…
+osatool emulate sample.scpt -v                             # with the trace
+osatool emulate sample.scpt --brute-force --assume-files   # past anti-VM checks, into a stealer's target list
+osatool emulate sample.scpt --answers a.toml --update-answers   # unanswered questions go in a.toml as "?"…
 # …replace the ones you know, and run it again
-osatool emulate sample.zip -i                             # or answer on the terminal
+osatool emulate sample.scpt -i                             # or answer on the terminal
 ```
 
 See [docs/emulator.md](https://github.com/pberba/applescript-tools/blob/main/docs/emulator.md).
