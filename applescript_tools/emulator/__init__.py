@@ -9,5 +9,6 @@ See docs/emulator.md.
 from applescript_tools.emulator.mac.answers import Answers, load_answers
 from applescript_tools.emulator.core.interpreter import Emulator
 from applescript_tools.emulator.cli import emulate_file
+from applescript_tools.emulator.observer import BranchOutcome, EmulationObserver
 
-__all__ = ["Answers", "Emulator", "emulate_file", "load_answers"]
+__all__ = ["Answers", "BranchOutcome", "EmulationObserver", "Emulator", "emulate_file", "load_answers"]
