@@ -19,6 +19,7 @@ from applescript_tools.emulator.analysis.explore import explore
 from applescript_tools.loading import DEFAULT_ZIP_PASSWORD, read_zip
 from applescript_tools.emulator.mac.vfs import VFile
 from applescript_tools.emulator.core.interpreter import Emulator
+from applescript_tools.emulator.observer import EmulationObserver
 from applescript_tools.emulator.analysis.report import format_text, next_steps, not_emulated, report_json, warnings
 
 
@@ -92,11 +93,12 @@ def _is_compiled(path: str) -> bool:
     return head.startswith(b"Fasd") or b"JsOsaDAS" in head
 
 
-def emulate_file(path: str, answers=None, **options) -> dict:
+def emulate_file(path: str, answers=None, *, observer: EmulationObserver | None = None, **options) -> dict:
     """Emulate a script file (or a zip holding one) and return the report
     (see `report_json`). `brute_force=True` explores both sides of `if`s
     over up to `max_runs` runs and returns the deepest, with the IOCs of
-    every explored path; `runs`, a list, gets one entry per run made."""
+    every explored path; `runs`, a list, gets one entry per run made.
+    An optional observer receives execution facts from every attempt."""
     entry = options.pop("entry", None)
     zip_password = options.pop("zip_password", DEFAULT_ZIP_PASSWORD)
     member = options.pop("member", None)
@@ -115,7 +117,7 @@ def emulate_file(path: str, answers=None, **options) -> dict:
         if brute_force:
             run_answers.interactive = False
         emu = Emulator(answers=run_answers, script_path=os.path.abspath(path), branch_mode=brute_force,
-                       flips=flips, stages=stages, **options)
+                       flips=flips, stages=stages, observer=observer, **options)
         name = os.path.basename(path)
         if sample is not None:
             # the archive's members, as if extracted into ~/Downloads/<zip name>/

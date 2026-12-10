@@ -30,6 +30,7 @@ from applescript_tools.emulator.core.render import (
     clean_source, print_node, term_name, to_json, to_source, value_to_node,
 )
 from applescript_tools.emulator.mac.machine import Machine
+from applescript_tools.emulator.observer import BranchOutcome, EmulationObserver
 
 # ---- control flow ----------------------------------------------------------
 
@@ -164,7 +165,8 @@ class Emulator(Operators):
                  unknown_branch: str = "then", script_path: Optional[str] = None,
                  keep_going: bool = False, branch_mode: Optional[str] = None, flips=frozenset(),
                  profile_defaults: bool = True, verbose_trace: bool = False, trace_defang: bool = False,
-                 assume_files: bool = False, strict_models: Optional[bool] = None, stages: Optional[dict] = None):
+                 assume_files: bool = False, strict_models: Optional[bool] = None, stages: Optional[dict] = None,
+                 observer: Optional[EmulationObserver] = None):
         self.answers = answers or Answers()
         # nested stages parsed so far: source text or compiled bytes -> (AST, printed source),
         # or the error of one that can't be read.
@@ -174,6 +176,8 @@ class Emulator(Operators):
         # brute force: record `if` decisions ("all", or "unknown" conditions only), invert those in `flips`
         self.branch_mode = branch_mode
         self.flips = frozenset(flips)
+        self.observer = observer
+        self._followed_forced_branch = False
         self.decisions: List[dict] = []
         # Tables keyed by id(node) keep the node: a nested stage's AST can be
         # freed (`stages` is bounded), and Python gives a freed node's id to another.
@@ -295,6 +299,8 @@ class Emulator(Operators):
                      closure: Optional[Frame] = None) -> V.ScriptObject:
         so = V.ScriptObject(name=name, outer=outer, closure=closure)
         if outer is None:
+            if self.observer is not None:
+                self.observer.script_loaded(script, name)
             self.literals.update(_string_literals(script))
         pending = []
         for item in script.properties:
@@ -351,6 +357,7 @@ class Emulator(Operators):
     def run(self, script: A.Script, name: str = "script", entry: Optional[str] = None, args=None):
         """Emulate a decompiled script from its run handler (or `entry`)."""
         status, result = "completed", None
+        self._followed_forced_branch = False
         # each AppleScript call takes a dozen Python frames: make room for
         # max_depth nested handlers, so that limit (not Python's) applies
         old_limit = sys.getrecursionlimit()
@@ -708,6 +715,7 @@ class Emulator(Operators):
         self._cur = header
         cond = self.value(s.condition, frame)
         guessed = False
+        overridden = False
         if V.is_unknown(cond):
             taken = self._unknown_if(header, cond)
             if taken is None:
@@ -722,11 +730,15 @@ class Emulator(Operators):
                 else:
                     taken = self.truthy(cond, "if")
         else:
-            taken = self._known_if(header, self.truthy(cond, "if"))
+            actual = self.truthy(cond, "if")
+            taken = self._known_if(header, actual)
+            overridden = taken != actual
         decision = None
         if self.branch_mode and (self.branch_mode == "all" or V.is_unknown(cond)):
             before = len(self.decisions)
-            taken = self._decide(header, taken, V.is_unknown(cond))
+            explored = self._decide(header, taken, V.is_unknown(cond))
+            overridden = overridden or explored != taken
+            taken = explored
             block, other = (s.then_block, s.else_block) if taken else (s.else_block, s.then_block)
             self.covered[id(block)] = block
             if len(self.decisions) > before:
@@ -736,6 +748,14 @@ class Emulator(Operators):
                 decision["other"] = other or None
                 for name in self._fact(s, _assigned_names):
                     self._setters.setdefault(name, []).append((self._home(name, frame), decision))
+        if self.observer is not None:
+            self._followed_forced_branch = self._followed_forced_branch or overridden
+            outcome: BranchOutcome = "taken"
+            if self._followed_forced_branch:
+                outcome = "forced"
+            elif V.is_unknown(cond):
+                outcome = "assumed"
+            self.observer.branch_taken(s, taken, outcome)
         try:
             if taken:
                 self.exec_block(s.then_block, frame)
@@ -1425,6 +1445,9 @@ class Emulator(Operators):
     # ==== handler calls =======================================================
 
     def handler_call(self, node: A.HandlerCall, frame: Frame):
+        observer = self.observer
+        if observer is not None:
+            observer.handler_called(node, None)
         name = node.handler_name
         args = [self.value(a, frame) for a in node.arguments]
         labeled = [(self._label_key(lbl), self.value(v, frame)) for lbl, v in node.labeled]
@@ -1434,6 +1457,8 @@ class Emulator(Operators):
             if isinstance(parent, V.ScriptObject):
                 handler, owner = parent.find_handler(name.lower())
                 if handler is not None:
+                    if observer is not None:
+                        observer.handler_called(node, handler)
                     return self.call_handler(owner, handler, args, labeled, name=name, me=frame.me)
             self.event("continue", handler=name, note="passed to AppleScript")
             return V.MISSING
@@ -1451,6 +1476,8 @@ class Emulator(Operators):
                     handler, owner = obj.find_handler(name.lower())
                     obj = obj.outer
             if handler is not None:
+                if observer is not None:
+                    observer.handler_called(node, handler)
                 return self.call_handler(owner, handler, args, labeled, name=name, me=target)
             performed = self.objc.perform_selector(target, name, args)
             if performed is not None:
@@ -1462,6 +1489,8 @@ class Emulator(Operators):
                                  args=[to_json(a) for a in args])
                 return V.Unknown(f"{name}(…)", seq)
         if isinstance(target, V.HandlerValue):
+            if observer is not None:
+                observer.handler_called(node, target.handler)
             return self.call_handler(target.owner, target.handler, args, labeled, name=name)
         if self._is_app(target):
             app = target.name if isinstance(target, V.AppObject) else target.app

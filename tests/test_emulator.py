@@ -995,6 +995,49 @@ open location "https://after.example.invalid/x"
     assert len(runs) == 2
 
 
+def test_observer_sees_exact_ast_nodes_across_exploration(tmp_path):
+    class Collector:
+        def __init__(self):
+            self.scripts = []
+            self.branches = []
+            self.calls = []
+
+        def script_loaded(self, script, name):
+            self.scripts.append((script, name))
+
+        def branch_taken(self, statement, taken, outcome):
+            self.branches.append((statement, taken, outcome))
+
+        def handler_called(self, call, handler):
+            self.calls.append((call, handler))
+
+    source = tmp_path / "example.applescript"
+    source.write_text('''
+on helper()
+    return 5
+end helper
+on run
+    if true then
+        return helper()
+    else
+        return run script "return 6"
+    end if
+end run
+''')
+    collector = Collector()
+    report = emulate_file(str(source), observer=collector, brute_force=True, max_runs=2)
+    assert report["status"] == "completed"
+    first, second, nested = collector.scripts
+    assert first[0] is second[0]
+    assert nested[1].startswith("<run script")
+    plain, forced = collector.branches
+    assert plain[0] is forced[0]
+    assert plain[1:] == (True, "taken") and forced[1:] == (False, "forced")
+    pending, resolved = collector.calls
+    assert pending[0] is resolved[0] and pending[1] is None
+    assert resolved[1].name == "helper"
+
+
 def test_mktemp():
     from applescript_tools.emulator.models.shell.minishell import MiniShell
 
