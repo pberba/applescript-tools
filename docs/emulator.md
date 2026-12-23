@@ -302,6 +302,11 @@ for event in report["events"]:
 
 `emulate_file` takes the same options as the command line, as keyword
 arguments (`assume_files`, `keep_going`, `max_steps`, …).
+Pass an optional [`EmulationObserver`](../applescript_tools/emulator/observer.py)
+as `observer=` to collect loaded scripts, replaced or assumed branch
+outcomes, and resolved handler calls. Every exploration attempt uses the
+same observer. The callbacks receive the AST objects used by the emulator.
+
 `Emulator(...).run(script_ast)` emulates a `Script` from `decompile_script()`
 or the offline compiler, and `emu.report()` builds the report. Values the
 emulator couldn't compute are `values.Unknown` placeholders
